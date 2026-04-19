@@ -22,7 +22,7 @@ import com.mypro.model.GamingInfo;
 import com.mypro.model.interfaces.Drawable;
 
 public class MainSurface extends JPanel{
-	private static final int TITLE_BAR_HEIGHT = 30;
+	private static final int TITLE_BAR_HEIGHT = 40;
 	private boolean gameInitialized = false;
 	private boolean gameStarted = false;
 	
