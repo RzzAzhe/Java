@@ -1,5 +1,6 @@
 package com.mypro.model.componets;
 
+import java.awt.image.BufferedImage;
 import java.util.HashMap;
 
 import com.mypro.base.graphics.Bitmap;
@@ -10,80 +11,107 @@ import com.mypro.model.GamingInfo;
 import com.mypro.tools.LogTools;
 
 /**
- * 金币显示组件
+ * Countdown display bar
  * @author Leslie Leung
  *
  */
 public class BottomTime extends Componet{
-	private int[] num_index = new int[1];//所有数字的索引，这里第一个元素代表得分的最大位数，往后类推
+	private int[] num_index = new int[1];
 	private Bitmap pic;
 	private Bitmap[] num;
-	private int numShowX,numShowY;//数字显示的X和Y坐标
-	private int numPicWidth;	 //数字宽度，所有数字宽度是一样的
+	private int numShowX,numShowY;
+	private int numPicWidth;
+	private Bitmap defaultBitmap;
+	
 	public BottomTime(){
+		defaultBitmap = createDefaultBitmap();
 		try {
 			initNum();
 			pic = ImageManager.getImageMnagaer().getscaleImageByScreenFromAssets("componet/bottom_time.png");
-			numPicWidth = num[0].getWidth();			
+			if(num != null && num[0] != null){
+				numPicWidth = num[0].getWidth();
+			}
 		} catch (Exception e) {
 			LogTools.doLogForException(e);
+			if(pic == null){
+				pic = defaultBitmap;
+			}
 		}
-	
 	}
+	
+	private Bitmap createDefaultBitmap(){
+		BufferedImage img = new BufferedImage(100, 50, BufferedImage.TYPE_4BYTE_ABGR);
+		return new Bitmap(img);
+	}
+	
 	public void setPosition(int layoutX,int layoutY){
 		this.setLayout_x(layoutX);
 		this.setLayout_y(layoutY);
-		numShowX = layoutX+pic.getWidth()/3;
-		numShowY = layoutY+pic.getHeight()/4;
+		if(pic != null){
+			numShowX = layoutX+pic.getWidth()/3;
+			numShowY = layoutY+pic.getHeight()/4;
+		}
 		this.getPicMatrix().setTranslate(this.getLayout_x(),this.getLayout_y());
 	}
 	/**
-	 * 初始化显示的数字
+	 * 鍒濆鍖栨樉绀虹殑鏁板瓧
 	 */
 	private void initNum(){
-		HashMap<String,Bitmap> allNum = ImageManager.getImageMnagaer().getImagesMapByImageConfig(ImageManager.getImageMnagaer().createImageConfigByPlist("componet/num_gold"),ImageManager.getImageMnagaer().scaleNum);
-		//效果图全名(num_0.png)
-		StringBuffer numFullName = new StringBuffer();
-		String numName = "num_";
-		num = new Bitmap[10];
-		for(int num = 0;num<10&&GamingInfo.getGamingInfo().isGaming();num++){
-			numFullName.delete(0, numFullName.length());
-			numFullName.append(numName+num+".png");
-			this.num[num] =  allNum.get(numFullName.toString());
+		try{
+			HashMap<String,Bitmap> allNum = ImageManager.getImageMnagaer().getImagesMapByImageConfig(ImageManager.getImageMnagaer().createImageConfigByPlist("componet/num_gold"),ImageManager.getImageMnagaer().scaleNum);
+			StringBuffer numFullName = new StringBuffer();
+			String numName = "num_";
+			num = new Bitmap[10];
+			for(int num = 0;num<10&&GamingInfo.getGamingInfo().isGaming();num++){
+				numFullName.delete(0, numFullName.length());
+				numFullName.append(numName+num+".png");
+				Bitmap bmp = allNum.get(numFullName.toString());
+				this.num[num] = (bmp != null) ? bmp : defaultBitmap;
+			}
+		}catch(Exception e){
+			LogTools.doLogForException(e);
+			num = new Bitmap[10];
+			for(int i=0;i<10;i++){
+				num[i] = defaultBitmap;
+			}
 		}
 	}
 	@Override
 	public void onDraw(Canvas canvas, Paint paint) {
 		super.onDraw(canvas, paint);
-		for(int i=0;i<num_index.length;i++){
-			canvas.drawBitmap(num[num_index[i]], numShowX+(i*numPicWidth), numShowY, paint);
+		if(num != null && num_index != null){
+			for(int i=0;i<num_index.length;i++){
+				int idx = num_index[i];
+				if(idx >= 0 && idx < num.length && num[idx] != null){
+					canvas.drawBitmap(num[idx], numShowX+(i*numPicWidth), numShowY, paint);
+				}
+			}
 		}
 	}
 	/**
-	 * 更新数字索引
+	 * 鏇存柊鏁板瓧绱㈠紩
 	 */
 	public void updateNumIndex(int time){
-		String num = time+"";
-		num_index = new int[num.length()];
+		String numStr = time+"";
+		num_index = new int[numStr.length()];
 		int index = 0;
-		for(char n:num.toCharArray()){
+		for(char n:numStr.toCharArray()){
 			num_index[index] = n-48;
 			index++;
 		}		
 	}	
 	
 	public Bitmap getCurrentPic() {
-		// TODO Auto-generated method stub
 		return pic;
 	}
 
 	public int getPicWidth() {
-		// TODO Auto-generated method stub
+		if(pic == null) return 0;
 		return pic.getWidth();
 	}
 
 	public int getPicHeight() {
-		// TODO Auto-generated method stub
+		if(pic == null) return 0;
 		return pic.getHeight();
 	}
 

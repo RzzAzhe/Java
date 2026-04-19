@@ -18,7 +18,7 @@ import com.mypro.manager.ImageConfig.ActConfig;
 import com.mypro.model.GamingInfo;
 import com.mypro.tools.LogTools;
 /**
- * Í¼Æ¬¹ÜÀíÆ÷
+ * Í¼Æ¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
  * @author Leslie Leung
  *
  */
@@ -33,23 +33,23 @@ public class ImageManager {
 		}
 		return manager;
 	}
-	//Ëõ·Å±ÈÀı
+	//ï¿½ï¿½ï¿½Å±ï¿½ï¿½ï¿½
 	public float scaleNum = 1;
-	//ÓãËõ·Å±ÈÀı
+	//ï¿½ï¿½ï¿½ï¿½ï¿½Å±ï¿½ï¿½ï¿½
 	public float fishScaleNum = 1;
-	//Í¼Æ¬»º´æ£¬ÓÃÓÚ²ÃÍ¼Ê±´óÍ¼µÄ½µµÍ¼ÓÔØ´ÎÊı
+	//Í¼Æ¬ï¿½ï¿½ï¿½æ£¬ï¿½ï¿½ï¿½Ú²ï¿½Í¼Ê±ï¿½ï¿½Í¼ï¿½Ä½ï¿½ï¿½Í¼ï¿½ï¿½Ø´ï¿½ï¿½ï¿½
 	private Bitmap baseImageCache;
-	//»º´æÍ¼Æ¬µÄÃû×Ö
+	//ï¿½ï¿½ï¿½ï¿½Í¼Æ¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 	private String baseImageString;
 	/**
-	 * Çå³ş¹ÜÀíÆ÷»º´æ£¬ÊÍ·Å¿Õ¼ä
+	 * ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½æ£¬ï¿½Í·Å¿Õ¼ï¿½
 	 */
 	public void clearImageCache(){
 		baseImageCache = null;
 		baseImageString = null;
 	}
 //	/**
-//	 * ³õÊ¼»¯¹ÜÀíÆ÷
+//	 * ï¿½ï¿½Ê¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 //	 */
 	public void initManager(){
 		int len  = GamingInfo.getGamingInfo().getScreenHeight();
@@ -59,9 +59,9 @@ public class ImageManager {
 		}
 	}
 	/**
-	 * ¸ù¾İ¸ø¶¨µÄÅäÖÃÎÄ¼ş£¬´´½¨Ïà¹ØµÄÅäÖÃĞÅÏ¢Àà
-	 * @param configFileName	Ïà¶ÔassetsµÄ´øÂ·¾¶µÄÎÄ¼ş Àı fish/fish2(fish2.plist)
-	 * @return	·µ»ØÒ»¸öImageConfig¶ÔÏó
+	 * ï¿½ï¿½ï¿½İ¸ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Øµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï¢ï¿½ï¿½
+	 * @param configFileName	ï¿½ï¿½ï¿½assetsï¿½Ä´ï¿½Â·ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½ ï¿½ï¿½ fish/fish2(fish2.plist)
+	 * @return	ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ImageConfigï¿½ï¿½ï¿½ï¿½
 	 */
 	public ImageConfig createImageConfigByPlist(
 			String configFileName) {
@@ -69,23 +69,23 @@ public class ImageManager {
 		try {
 			XmlPullParser xml = XmlManager.getXmlParser(configFileName, "UTF-8");
 			if(xml==null){
-				throw new Exception("ImageManager:½âÎöµÄxmlÎÄ¼şÎªnull!");
+				throw new Exception("ImageManager:ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½xmlï¿½Ä¼ï¿½Îªnull!");
 			}
 			config.setSrcImageFileName(configFileName);
 			while (GamingInfo.getGamingInfo().isGaming()) {
 				/**
-				 * ±êÇ©ÎªkeyµÄ
+				 * ï¿½ï¿½Ç©Îªkeyï¿½ï¿½
 				 */
 				XmlManager.gotoTagByTagName(xml, "key");
 				String value = XmlManager.getValueByCurrentTag(xml);
 				if (value != null) {
 					/**
-					 * ÉèÖÃËõ·ÅÔ´Í¼ĞÅÏ¢
+					 * ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ô´Í¼ï¿½ï¿½Ï¢
 					 */
 					if (value.equals("texture")) {
 						setScaleInfo(xml, config);
 						/**
-						 * ÉèÖÃ½ØÈ¡Ã¿Ö¡»­ÃæĞÅÏ¢
+						 * ï¿½ï¿½ï¿½Ã½ï¿½È¡Ã¿Ö¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï¢
 						 */
 					} else if (value.equals("frames")) {
 						XmlManager.gotoTagByTagName(xml, "dict");
@@ -104,7 +104,7 @@ public class ImageManager {
 
 	
 	/**
-	 * ÉèÖÃÔ´Í¼Ëõ·ÅĞÅÏ¢
+	 * ï¿½ï¿½ï¿½ï¿½Ô´Í¼ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï¢
 	 * @param xml
 	 * @param config
 	 */
@@ -127,9 +127,9 @@ public class ImageManager {
 		}
 	}
 	/**
-	 * Ëõ·ÅËØ²ÄÍ¼
-	 * @param config	Í¼Æ¬µÄÅäÖÃĞÅÏ¢
-	 * @return			·µ»ØËõ·ÅºóµÄÍ¼Æ¬£¬Èç¹ûÍ¼Æ¬Ã»ÕÒµ½·µ»Ønull
+	 * ï¿½ï¿½ï¿½ï¿½ï¿½Ø²ï¿½Í¼
+	 * @param config	Í¼Æ¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï¢
+	 * @return			ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Åºï¿½ï¿½Í¼Æ¬ï¿½ï¿½ï¿½ï¿½ï¿½Í¼Æ¬Ã»ï¿½Òµï¿½ï¿½ï¿½ï¿½ï¿½null
 	 */
 	private synchronized Bitmap scaledSrcBitmap(ImageConfig config) {
 		try {
@@ -152,9 +152,9 @@ public class ImageManager {
 		return null;
 	}
 	/**
-	 * »ñÈ¡²ÃÍ¼ĞÅÏ¢
-	 * @param xml	ÏàÓ¦µÄÅäÖÃÎÄ¼şxmlÎÄ¼ş
-	 * @param ImageConfig	½«½âÎöµÄÄÚÈİ±£´æÔÚÕâ¸öÅäÖÃ¶ÔÏóÀï
+	 * ï¿½ï¿½È¡ï¿½ï¿½Í¼ï¿½ï¿½Ï¢
+	 * @param xml	ï¿½ï¿½Ó¦ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½xmlï¿½Ä¼ï¿½
+	 * @param ImageConfig	ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½İ±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ã¶ï¿½ï¿½ï¿½ï¿½ï¿½
 	 */
 	private void getCutImageInfo(XmlPullParser xml,
 			ImageConfig config) {
@@ -171,14 +171,14 @@ public class ImageManager {
 		}
 	}
 	/**
-	 * ½âÎöÍ¼Æ¬ÅäÖÃĞÅÏ¢
-	 * ÕâÀïÑÏ¸ñ°´ÕÕË³Ğò½âÎö£¬²»ºöÂÔÊôĞÔË³ĞòÎÊÌâ£¬ËùÒÔxmlÄÇ±ßÅäÖÃµÄË³ĞòÒª±È½ÏÑÏ¸ñ
+	 * ï¿½ï¿½ï¿½ï¿½Í¼Æ¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï¢
+	 * ï¿½ï¿½ï¿½ï¿½ï¿½Ï¸ï¿½ï¿½ï¿½Ë³ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ë³ï¿½ï¿½ï¿½ï¿½ï¿½â£¬ï¿½ï¿½ï¿½ï¿½xmlï¿½Ç±ï¿½ï¿½ï¿½ï¿½Ãµï¿½Ë³ï¿½ï¿½Òªï¿½È½ï¿½ï¿½Ï¸ï¿½
 	 * @param xml
 	 * @return
 	 */
 	private ActConfig getActConfig(XmlPullParser xml){
 		ActConfig imageConfig = new ActConfig();
-		//ÕÒµ½ÏàÓ¦ÅäÖÃĞÅÏ¢
+		//ï¿½Òµï¿½ï¿½ï¿½Ó¦ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï¢
 		XmlManager.gotoTagByTagName(xml, "integer");
 		imageConfig.setImageX(Integer.parseInt(XmlManager.getValueByCurrentTag(xml)));
 		XmlManager.gotoTagByTagName(xml, "integer");
@@ -199,16 +199,16 @@ public class ImageManager {
 	}
 	
 	/**
-	 * ¸ù¾İÍ¼Æ¬µÄÅäÖÃĞÅÏ¢»ñÈ¡Í¼Æ¬
-	 * @param config	Í¼Æ¬µÄÅäÖÃÎÄ¼ş
+	 * ï¿½ï¿½ï¿½ï¿½Í¼Æ¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï¢ï¿½ï¿½È¡Í¼Æ¬
+	 * @param config	Í¼Æ¬ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä¼ï¿½
 	 * @param src		Ô´Í¼
-	 * @return			²Ã³öÀ´µÄÍ¼
+	 * @return			ï¿½Ã³ï¿½ï¿½ï¿½ï¿½ï¿½Í¼
 	 */
 	private Bitmap getImage(ActConfig config, Bitmap src,float proportion) {	
-		// ´´½¨Ò»¸öÍ¼Æ¬
+		// ï¿½ï¿½ï¿½ï¿½Ò»ï¿½ï¿½Í¼Æ¬
 		BufferedImage newImage = new BufferedImage(config.getOriginalWidth(), config.getOriginalHeight(), BufferedImage.TYPE_4BYTE_ABGR);
 		Graphics g = newImage.getGraphics();
-		// ²Ã³öÀ´µÄÍ¼Æ¬
+		// ï¿½Ã³ï¿½ï¿½ï¿½ï¿½ï¿½Í¼Æ¬
 		g.drawImage(
 				src.getImage(), 
 				(int)(config.getOriginalWidth() / 2 + config.getOffsetX() - config.getImageWidth()/ 2), 
@@ -224,7 +224,7 @@ public class ImageManager {
 		return new Bitmap(newImage);
 	}
 	/**
-	 * ·µ»Ø¸ø¶¨ÅäÖÃĞÅÏ¢µÄÒ»×éÍ¼Æ¬
+	 * ï¿½ï¿½ï¿½Ø¸ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï¢ï¿½ï¿½Ò»ï¿½ï¿½Í¼Æ¬
 	 * @param configs
 	 * @return
 	 */
@@ -244,15 +244,15 @@ public class ImageManager {
 		return imgs;
 	}
 	/**
-	 * ¸ù¾İÍ¼Æ¬ÅäÖÃ¶ÔÏóĞÅÏ¢»ñÈ¡¶ÔÓ¦µÄÒ»×éÍ¼Æ¬µÄHashMap¶ÔÏó
-	 * @param config	¶ÔÓ¦µÄÍ¼Æ¬ÅäÖÃ¶ÔÏó	
-	 * @return	Ò»¸öHashMap¼¯ºÏ key:Í¼Æ¬Ãû³Æ value:¶ÔÓ¦µÄÍ¼Æ¬
+	 * ï¿½ï¿½ï¿½ï¿½Í¼Æ¬ï¿½ï¿½ï¿½Ã¶ï¿½ï¿½ï¿½ï¿½ï¿½Ï¢ï¿½ï¿½È¡ï¿½ï¿½Ó¦ï¿½ï¿½Ò»ï¿½ï¿½Í¼Æ¬ï¿½ï¿½HashMapï¿½ï¿½ï¿½ï¿½
+	 * @param config	ï¿½ï¿½Ó¦ï¿½ï¿½Í¼Æ¬ï¿½ï¿½ï¿½Ã¶ï¿½ï¿½ï¿½	
+	 * @return	Ò»ï¿½ï¿½HashMapï¿½ï¿½ï¿½ï¿½ key:Í¼Æ¬ï¿½ï¿½ï¿½ï¿½ value:ï¿½ï¿½Ó¦ï¿½ï¿½Í¼Æ¬
 	 */
 	public HashMap<String,Bitmap> getImagesMapByImageConfig(ImageConfig config,float proportion){
 		HashMap<String,Bitmap> allAct = new HashMap<String,Bitmap>();
 		try{
 			Bitmap src = scaledSrcBitmap(config);
-			//½«ËùÓĞÅäÖÃĞÅÏ¢ÖĞµÄÍ¼Æ¬·ÅÖÃµ½¼¯ºÏÖĞ
+			//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ï¢ï¿½Ğµï¿½Í¼Æ¬ï¿½ï¿½ï¿½Ãµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 			for(ActConfig act : config.getAllActs().values()){
 				allAct.put(act.getImageName(), getImage(act,src,proportion));
 			}
@@ -263,9 +263,9 @@ public class ImageManager {
 	}
 	
 	/**
-	 * Ğı×ªÍ¼Æ¬
-	 * @param angle		¸ø¶¨½Ç¶È
-	 * @param newImage	Ğı×ªµÄÍ¼Æ¬
+	 * ï¿½ï¿½×ªÍ¼Æ¬
+	 * @param angle		ï¿½ï¿½ï¿½ï¿½ï¿½Ç¶ï¿½
+	 * @param newImage	ï¿½ï¿½×ªï¿½ï¿½Í¼Æ¬
 	 * @return
 	 */
 	public Bitmap rotateImage(int angle,Bitmap newImage){
@@ -279,10 +279,10 @@ public class ImageManager {
 	}
 	
 	/**
-	 * ¸ù¾İÆÁÄ»³ß´çËõ·ÅÍ¼Æ¬
-	 * ÕâÀïĞèÒª×¢ÒâµÄÒ»µãÊÇ£¬Òª³õÊ¼»¯GamingInfoÀïµÄÆÁÄ»³ß´ç£¬ÒòÎªÊÇÒÀ¾İÕâ¸öÀ´Ëõ·ÅÍ¼Æ¬µÄ
-	 * @param src	ĞèÒªËõ·ÅµÄÍ¼Æ¬
-	 * @return		Ëõ·ÅºóµÄÍ¼Æ¬
+	 * ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä»ï¿½ß´ï¿½ï¿½ï¿½ï¿½ï¿½Í¼Æ¬
+	 * ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òª×¢ï¿½ï¿½ï¿½Ò»ï¿½ï¿½ï¿½Ç£ï¿½Òªï¿½ï¿½Ê¼ï¿½ï¿½GamingInfoï¿½ï¿½ï¿½ï¿½ï¿½Ä»ï¿½ß´ç£¬ï¿½ï¿½Îªï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Í¼Æ¬ï¿½ï¿½
+	 * @param src	ï¿½ï¿½Òªï¿½ï¿½ï¿½Åµï¿½Í¼Æ¬
+	 * @return		ï¿½ï¿½ï¿½Åºï¿½ï¿½Í¼Æ¬
 	 */
 	public Bitmap scaleImageByScreen(Bitmap src){
 		AffineTransform trans = new AffineTransform();
@@ -294,7 +294,7 @@ public class ImageManager {
 		return new Bitmap(img);
 	}
 	/**
-	 * ¸ù¾İ¸ø¶¨³ß´çËõ·ÅÍ¼Æ¬
+	 * ï¿½ï¿½ï¿½İ¸ï¿½ï¿½ï¿½ï¿½ß´ï¿½ï¿½ï¿½ï¿½ï¿½Í¼Æ¬
 	 * @param src
 	 * @param width
 	 * @param height
@@ -310,21 +310,29 @@ public class ImageManager {
 		return new Bitmap(img);
 	}
 	/**
-	 * ´Ó×Ê²úÖĞ»ñÈ¡Í¼Æ¬
-	 * @param imageName	Ïà¶Ô×Ê²úassets¸úÄ¿Â¼ÏÂµÄ´øÂ·¾¶µÄÍ¼Æ¬Ãû³Æ
-	 * @return			·µ»ØÖ¸¶¨µÄÍ¼Æ¬
+	 * ï¿½ï¿½ï¿½Ê²ï¿½ï¿½Ğ»ï¿½È¡Í¼Æ¬
+	 * @param imageName	ï¿½ï¿½ï¿½ï¿½Ê²ï¿½assetsï¿½ï¿½Ä¿Â¼ï¿½ÂµÄ´ï¿½Â·ï¿½ï¿½ï¿½ï¿½Í¼Æ¬ï¿½ï¿½ï¿½ï¿½
+	 * @return			ï¿½ï¿½ï¿½ï¿½Ö¸ï¿½ï¿½ï¿½ï¿½Í¼Æ¬
 	 * @throws Exception
 	 */
 	public Bitmap getBitmapByAssets(String imageName)throws Exception{
 		try {
-			return new Bitmap(ImageIO.read(new File(imageName)));
+			File file = new File(imageName);
+			if(!file.exists()){
+				throw new IOException("Image file not found: " + file.getAbsolutePath());
+			}
+			BufferedImage img = ImageIO.read(file);
+			if(img == null){
+				throw new IOException("Failed to read image file: " + file.getAbsolutePath());
+			}
+			return new Bitmap(img);
 		} catch (IOException e) {
 			LogTools.doLogForException(e);
 			throw e;
 		}
 	}
 	/**
-	 * ´Ó×Ê²úÖĞ»ñÈ¡¸ù¾İÆÁÄ»³ß´çËõ·ÅºóµÄÍ¼Æ¬
+	 * ï¿½ï¿½ï¿½Ê²ï¿½ï¿½Ğ»ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä»ï¿½ß´ï¿½ï¿½ï¿½ï¿½Åºï¿½ï¿½Í¼Æ¬
 	 * @param imageName
 	 * @return
 	 * @throws Exception
