@@ -17,11 +17,7 @@ import com.mypro.base.graphics.Bitmap;
 import com.mypro.manager.ImageConfig.ActConfig;
 import com.mypro.model.GamingInfo;
 import com.mypro.tools.LogTools;
-/**
- * ͼƬ������
- * @author Leslie Leung
- *
- */
+
 public class ImageManager {
 	private static ImageManager manager;
 	private ImageManager(){
@@ -33,24 +29,16 @@ public class ImageManager {
 		}
 		return manager;
 	}
-	//���ű���
 	public float scaleNum = 1;
-	//�����ű���
 	public float fishScaleNum = 1;
-	//ͼƬ���棬���ڲ�ͼʱ��ͼ�Ľ��ͼ��ش���
 	private Bitmap baseImageCache;
-	//����ͼƬ������
 	private String baseImageString;
-	/**
-	 * ������������棬�ͷſռ�
-	 */
+
 	public void clearImageCache(){
 		baseImageCache = null;
 		baseImageString = null;
 	}
-//	/**
-//	 * ��ʼ��������
-//	 */
+
 	public void initManager(){
 		int len  = GamingInfo.getGamingInfo().getScreenHeight();
 		if(len<=500){
@@ -58,35 +46,22 @@ public class ImageManager {
 			fishScaleNum = 0.5f;
 		}
 	}
-	/**
-	 * ���ݸ����������ļ���������ص�������Ϣ��
-	 * @param configFileName	���assets�Ĵ�·�����ļ� �� fish/fish2(fish2.plist)
-	 * @return	����һ��ImageConfig����
-	 */
+
 	public ImageConfig createImageConfigByPlist(
 			String configFileName) {
 		ImageConfig config = new ImageConfig();
 		try {
 			XmlPullParser xml = XmlManager.getXmlParser(configFileName, "UTF-8");
 			if(xml==null){
-				throw new Exception("ImageManager:������xml�ļ�Ϊnull!");
+				throw new Exception("ImageManager: xml file is null!");
 			}
 			config.setSrcImageFileName(configFileName);
 			while (GamingInfo.getGamingInfo().isGaming()) {
-				/**
-				 * ��ǩΪkey��
-				 */
 				XmlManager.gotoTagByTagName(xml, "key");
 				String value = XmlManager.getValueByCurrentTag(xml);
 				if (value != null) {
-					/**
-					 * ��������Դͼ��Ϣ
-					 */
 					if (value.equals("texture")) {
 						setScaleInfo(xml, config);
-						/**
-						 * ���ý�ȡÿ֡������Ϣ
-						 */
 					} else if (value.equals("frames")) {
 						XmlManager.gotoTagByTagName(xml, "dict");
 						getCutImageInfo(xml, config);
@@ -100,14 +75,8 @@ public class ImageManager {
 		return config;
 	}
 
-	
 
-	
-	/**
-	 * ����Դͼ������Ϣ
-	 * @param xml
-	 * @param config
-	 */
+
 	private void setScaleInfo(XmlPullParser xml,ImageConfig config){
 		XmlManager.gotoTagByTagName(xml, "key");
 		String mode = XmlManager.getValueByCurrentTag(xml);
@@ -126,18 +95,13 @@ public class ImageManager {
 			config.setSrcImageHeight(Integer.parseInt(XmlManager.getValueByCurrentTag(xml)));
 		}
 	}
-	/**
-	 * �����ز�ͼ
-	 * @param config	ͼƬ��������Ϣ
-	 * @return			�������ź��ͼƬ�����ͼƬû�ҵ�����null
-	 */
+
 	private synchronized Bitmap scaledSrcBitmap(ImageConfig config) {
 		try {
 			if(this.baseImageString!=null&&this.baseImageString.equals(config.getSrcImageFileName())){
 				return this.baseImageCache;
 			}else{	
 				if(this.baseImageCache!=null){
-//					this.baseImageCache.recycle();
 					this.baseImageCache=null;
 					System.gc();
 				}				
@@ -151,11 +115,7 @@ public class ImageManager {
 		}
 		return null;
 	}
-	/**
-	 * ��ȡ��ͼ��Ϣ
-	 * @param xml	��Ӧ�������ļ�xml�ļ�
-	 * @param ImageConfig	�����������ݱ�����������ö�����
-	 */
+
 	private void getCutImageInfo(XmlPullParser xml,
 			ImageConfig config) {
 		String imageName = null;
@@ -166,19 +126,12 @@ public class ImageManager {
 				config.getAllActs().put(imageName,actConfig);
 				actConfig.setImageName(imageName);
 				actConfig.setConfig(config);
-//				getFishActImage(xml, src);
 			}
 		}
 	}
-	/**
-	 * ����ͼƬ������Ϣ
-	 * �����ϸ���˳�����������������˳�����⣬����xml�Ǳ����õ�˳��Ҫ�Ƚ��ϸ�
-	 * @param xml
-	 * @return
-	 */
+
 	private ActConfig getActConfig(XmlPullParser xml){
 		ActConfig imageConfig = new ActConfig();
-		//�ҵ���Ӧ������Ϣ
 		XmlManager.gotoTagByTagName(xml, "integer");
 		imageConfig.setImageX(Integer.parseInt(XmlManager.getValueByCurrentTag(xml)));
 		XmlManager.gotoTagByTagName(xml, "integer");
@@ -198,17 +151,10 @@ public class ImageManager {
 		return imageConfig;
 	}
 	
-	/**
-	 * ����ͼƬ��������Ϣ��ȡͼƬ
-	 * @param config	ͼƬ�������ļ�
-	 * @param src		Դͼ
-	 * @return			�ó�����ͼ
-	 */
+
 	private Bitmap getImage(ActConfig config, Bitmap src,float proportion) {	
-		// ����һ��ͼƬ
 		BufferedImage newImage = new BufferedImage(config.getOriginalWidth(), config.getOriginalHeight(), BufferedImage.TYPE_4BYTE_ABGR);
 		Graphics g = newImage.getGraphics();
-		// �ó�����ͼƬ
 		g.drawImage(
 				src.getImage(), 
 				(int)(config.getOriginalWidth() / 2 + config.getOffsetX() - config.getImageWidth()/ 2), 
@@ -223,11 +169,7 @@ public class ImageManager {
 				);
 		return new Bitmap(newImage);
 	}
-	/**
-	 * ���ظ���������Ϣ��һ��ͼƬ
-	 * @param configs
-	 * @return
-	 */
+
 	public Bitmap[] getImagesByActConfigs(ActConfig[] configs,float proportion){
 		Bitmap []imgs = new Bitmap[configs.length];
 		Bitmap src = null;
@@ -243,16 +185,11 @@ public class ImageManager {
 		System.gc();
 		return imgs;
 	}
-	/**
-	 * ����ͼƬ���ö�����Ϣ��ȡ��Ӧ��һ��ͼƬ��HashMap����
-	 * @param config	��Ӧ��ͼƬ���ö���	
-	 * @return	һ��HashMap���� key:ͼƬ���� value:��Ӧ��ͼƬ
-	 */
+
 	public HashMap<String,Bitmap> getImagesMapByImageConfig(ImageConfig config,float proportion){
 		HashMap<String,Bitmap> allAct = new HashMap<String,Bitmap>();
 		try{
 			Bitmap src = scaledSrcBitmap(config);
-			//������������Ϣ�е�ͼƬ���õ�������
 			for(ActConfig act : config.getAllActs().values()){
 				allAct.put(act.getImageName(), getImage(act,src,proportion));
 			}
@@ -262,12 +199,7 @@ public class ImageManager {
 		return allAct;
 	}
 	
-	/**
-	 * ��תͼƬ
-	 * @param angle		�����Ƕ�
-	 * @param newImage	��ת��ͼƬ
-	 * @return
-	 */
+
 	public Bitmap rotateImage(int angle,Bitmap newImage){
 		AffineTransform trans = new AffineTransform();
 	    trans.rotate(Math.toRadians(angle), newImage.getWidth()/2, newImage.getHeight()/2);
@@ -278,12 +210,7 @@ public class ImageManager {
 		return new Bitmap(img);
 	}
 	
-	/**
-	 * ������Ļ�ߴ�����ͼƬ
-	 * ������Ҫע���һ���ǣ�Ҫ��ʼ��GamingInfo�����Ļ�ߴ磬��Ϊ���������������ͼƬ��
-	 * @param src	��Ҫ���ŵ�ͼƬ
-	 * @return		���ź��ͼƬ
-	 */
+
 	public Bitmap scaleImageByScreen(Bitmap src){
 		AffineTransform trans = new AffineTransform();
 	    trans.scale(scaleNum, scaleNum);
@@ -293,13 +220,7 @@ public class ImageManager {
 		g.drawImage(src.getImage(), trans, null);
 		return new Bitmap(img);
 	}
-	/**
-	 * ���ݸ����ߴ�����ͼƬ
-	 * @param src
-	 * @param width
-	 * @param height
-	 * @return
-	 */
+
 	public Bitmap sacleImageByWidthAndHeight(Bitmap src,int width,int height){
 		AffineTransform trans = new AffineTransform();
 	    trans.scale(width*1f/src.getWidth(), height*1f/src.getHeight());
@@ -309,12 +230,7 @@ public class ImageManager {
 		g.drawImage(src.getImage(), trans, null);
 		return new Bitmap(img);
 	}
-	/**
-	 * ���ʲ��л�ȡͼƬ
-	 * @param imageName	����ʲ�assets��Ŀ¼�µĴ�·����ͼƬ����
-	 * @return			����ָ����ͼƬ
-	 * @throws Exception
-	 */
+
 	public Bitmap getBitmapByAssets(String imageName)throws Exception{
 		try {
 			File file = new File(imageName);
@@ -331,12 +247,7 @@ public class ImageManager {
 			throw e;
 		}
 	}
-	/**
-	 * ���ʲ��л�ȡ������Ļ�ߴ����ź��ͼƬ
-	 * @param imageName
-	 * @return
-	 * @throws Exception
-	 */
+
 	public Bitmap getscaleImageByScreenFromAssets(String imageName)throws Exception{
 		try {
 			return scaleImageByScreen(getBitmapByAssets(imageName));
@@ -346,4 +257,3 @@ public class ImageManager {
 	}
 	
 }
-
