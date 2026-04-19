@@ -217,8 +217,6 @@ public class MainSurface extends JPanel{
 		int state = GamingInfo.getGamingInfo().getCurrentState();
 		Graphics2D g = ((JCanvas.JPaint) paint).getGraphics();
 		
-		drawTitleBar(g);
-		
 		if (state == GamingInfo.STATE_START_SCREEN) {
 			drawStartScreen(g);
 		} else if (state == GamingInfo.STATE_HELP_SCREEN) {
@@ -232,6 +230,8 @@ public class MainSurface extends JPanel{
 					}
 			}
 		}
+		
+		drawTitleBar(g);
 	}
 
 	private synchronized void updatePicLayer(int mode,int layerId,Drawable draw){
