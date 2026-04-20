@@ -1,69 +1,107 @@
 package mines;
 
+import java.awt.BorderLayout;
+import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import javax.swing.JButton;
 import javax.swing.JFrame;
+import javax.swing.JPanel;
 
 /**
- * 扫雷主框架类
+ * Main game frame
  * @author Leslie Leung
  */
 public class MinesFrame extends JFrame{
 	
-	private MinesFields ms;		//表示扫雷游戏面板
-	private JButton btnStart;	//表示“重新开始”按钮
+	private MinesFields ms;
+	private JButton btnRestart;
+	private JButton btnBack;
+	private int rows;
+	private int columns;
+	private int minesNum;
 	
 	/**
-	 * 构造方法
+	 * MinesFrame constructor
+	 * @param rows number of rows
+	 * @param columns number of columns
+	 * @param minesNum number of mines
 	 */
-	public MinesFrame(){
-		setSize(500, 500);	//设置窗体大小
+	public MinesFrame(int rows, int columns, int minesNum){
+		this.rows = rows;
+		this.columns = columns;
+		this.minesNum = minesNum;
+		
+		int width = columns * Field.FIELD_SIZE + 50;
+		int height = rows * Field.FIELD_SIZE + 100;
+		
+		// Ensure window size fits screen
+		Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
+		if(width > screenSize.width - 100) {
+			width = screenSize.width - 100;
+		}
+		if(height > screenSize.height - 100) {
+			height = screenSize.height - 100;
+		}
+		
+		setSize(width, height);
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-		setLocationRelativeTo(null);	//设置窗体于屏幕中央
-		setTitle("Mine");		//设置标题为Mine
-		setResizable(false);		//不允许窗体缩放
-		setLayout(new FlowLayout());	//设置布局管理器
+		setLocationRelativeTo(null);
+		setTitle("Minesweeper - " + rows + "x" + columns);
+		setResizable(true);
+		
+		JPanel topPanel = new JPanel(new FlowLayout());
+		
+		btnRestart = new JButton("Restart");
+		btnRestart.addActionListener(new Restart());
+		
+		btnBack = new JButton("Back to Menu");
+		btnBack.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent e) {
+				dispose();
+				new StartFrame();
+			}
+		});
+		
+		topPanel.add(btnRestart);
+		topPanel.add(btnBack);
+		
+		add(topPanel, BorderLayout.NORTH);
 
-		ms = new MinesFields();		//新建场景类对象
-		btnStart = new JButton("重新开始");	//新建按钮
+		ms = new MinesFields(rows, columns, minesNum);
+		add(ms, BorderLayout.CENTER);
 
-		add(btnStart);	//把按钮添加到框架中
-		add(ms);		//把扫雷场景添加到框架中
-
-		/* 注册鼠标事件 */
+		// Register mouse listeners
 		addMouseListener(ms.getInnerInstance());
 		ms.addMouseListener(ms.getInnerInstance());
-
-		/* 使用匿名内部类的方式监听按钮事件，让游戏重新开始 */
-		btnStart.addActionListener(new Restart());
 
 		setVisible(true);
 	}
 	
 	/**
-	 * 内部类，用于实现点击按钮重新开始游戏的功能
+	 * Inner class for restart button action
 	 * @author Leslie Leung
 	 */
 	private class Restart implements ActionListener {
 		@Override
 		public void actionPerformed(ActionEvent e) {
-			// TODO Auto-generated method stub
-			remove(ms);		//先移除面板
-			ms = new MinesFields();	//再新建
-			add(ms);	//添加新建的MinesFields对象
+			remove(ms);
+			ms = new MinesFields(rows, columns, minesNum);
+			add(ms, BorderLayout.CENTER);
 
-			/* 注册鼠标事件 */
+			// Register mouse listeners
 			addMouseListener(ms.getInnerInstance());
 			ms.addMouseListener(ms.getInnerInstance());
 
-			setVisible(true);
+			revalidate();
+			repaint();
 		}
 	}
 
 	public static void main(String[] args) {
-		new MinesFrame();
+		new StartFrame();
 	}
-
 }

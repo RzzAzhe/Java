@@ -7,19 +7,24 @@ import com.mypro.manager.ShoalManager;
 //import com.mypro.manager.SoundManager;
 import com.mypro.model.fish.Fish;
 
-//ÓÎÏ·½øÐÐÖÐÒ»Ð©ÐèÒª¹²ÓÃµÄ±äÁ¿
+//ï¿½ï¿½Ï·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò»Ð©ï¿½ï¿½Òªï¿½ï¿½ï¿½ÃµÄ±ï¿½ï¿½ï¿½
 public class GamingInfo {
+	public static final int STATE_START_SCREEN = 0;
+	public static final int STATE_GAME_SCREEN = 1;
+	public static final int STATE_HELP_SCREEN = 2;
+	
 	private int screenWidth;
 	private int screenHeight;
-	private static GamingInfo gameInfo; // µ¥ÀýÄ£Ê½ÐèÒª
-	private boolean isGaming; // ÊÇ·ñ´¦ÓÚÓÎÏ·×´Ì¬
-	private boolean isPause;//ÊÇ·ñ´¦ÓÚÔÝÍ£×´Ì¬
-	private MainSurface surface; // Ö÷ÆÁÄ»
-	private ArrayList<Fish> fish = new ArrayList<Fish>(); // ËùÓÐµÄÓã
-	private ShoalManager shoalManager; // ÓãÈº¹ÜÀíÆ÷
-	private float cannonLayoutX;			//´óÅÚÐý×ªX×ø±ê
-	private float cannonLayoutY;			//´óÅÚÐý×ªY×ø±ê
-	private int score = 100;				//µ±Ç°µÄ·Ö
+	private static GamingInfo gameInfo; // ï¿½ï¿½ï¿½ï¿½Ä£Ê½ï¿½ï¿½Òª
+	private boolean isGaming; // ï¿½Ç·ï¿½ï¿½ï¿½ï¿½ï¿½Ï·×´Ì¬
+	private boolean isPause;//ï¿½Ç·ï¿½ï¿½ï¿½ï¿½ï¿½Í£×´Ì¬
+	private int currentState = STATE_START_SCREEN; // ï¿½ï¿½Ç°ï¿½ï¿½Ä»×´Ì¬
+	private MainSurface surface; // ï¿½ï¿½ï¿½ï¿½Ä»
+	private ArrayList<Fish> fish = new ArrayList<Fish>(); // ï¿½ï¿½ï¿½Ðµï¿½ï¿½ï¿½
+	private ShoalManager shoalManager; // ï¿½ï¿½Èºï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+	private float cannonLayoutX;			//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½×ªXï¿½ï¿½ï¿½ï¿½
+	private float cannonLayoutY;			//ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½×ªYï¿½ï¿½ï¿½ï¿½
+	private int score = 100;				//ï¿½ï¿½Ç°ï¿½Ä·ï¿½
 	
 	public int getScore() {
 		return score;
@@ -30,7 +35,7 @@ public class GamingInfo {
 	}
 
 	/**
-	 * Çå³ýGamingInfoÊµÀý
+	 * ï¿½ï¿½ï¿½GamingInfoÊµï¿½ï¿½
 	 */
 	public static void clearGameInfo() {
 		gameInfo = null;
@@ -116,6 +121,14 @@ public class GamingInfo {
 
 	public void setPause(boolean isPause) {
 		this.isPause = isPause;
+	}
+
+	public int getCurrentState() {
+		return currentState;
+	}
+
+	public void setCurrentState(int currentState) {
+		this.currentState = currentState;
 	}
 	
 }
