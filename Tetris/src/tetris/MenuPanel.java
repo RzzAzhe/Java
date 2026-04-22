@@ -25,11 +25,11 @@ public class MenuPanel extends JPanel {
 	private JButton settingsButton;
 	private JButton exitButton;
 	
-	private static final Color BACKGROUND_COLOR = new Color(25, 25, 35);
-	private static final Color TITLE_COLOR = new Color(255, 180, 100);
-	private static final Color BUTTON_COLOR = new Color(60, 120, 100);
-	private static final Color BUTTON_HOVER_COLOR = new Color(80, 150, 130);
-	private static final Color BUTTON_TEXT_COLOR = new Color(240, 240, 240);
+	private static final Color BACKGROUND_COLOR = new Color(245, 247, 250);
+	private static final Color TITLE_COLOR = new Color(100, 120, 255);
+	private static final Color BUTTON_COLOR = new Color(70, 130, 255);
+	private static final Color BUTTON_HOVER_COLOR = new Color(100, 160, 255);
+	private static final Color BUTTON_TEXT_COLOR = Color.WHITE;
 	
 	private static final String FONT_NAME = "Microsoft YaHei";
 	
@@ -103,7 +103,7 @@ public class MenuPanel extends JPanel {
 		JPanel infoPanel = new JPanel();
 		infoPanel.setBackground(BACKGROUND_COLOR);
 		JLabel infoLabel = new JLabel(getControlsText());
-		infoLabel.setForeground(Color.LIGHT_GRAY);
+		infoLabel.setForeground(new Color(80, 80, 100));
 		infoLabel.setFont(new Font(FONT_NAME, Font.PLAIN, 12));
 		infoPanel.add(infoLabel);
 		add(infoPanel, BorderLayout.SOUTH);
@@ -158,7 +158,7 @@ public class MenuPanel extends JPanel {
 	protected void paintComponent(Graphics g) {
 		super.paintComponent(g);
 		
-		g.setColor(new Color(80, 60, 40, 20));
+		g.setColor(new Color(150, 180, 255, 30));
 		for (int i = 0; i < 25; i++) {
 			int x = (int) (Math.random() * getWidth());
 			int y = (int) (Math.random() * getHeight());

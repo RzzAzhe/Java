@@ -61,11 +61,11 @@ public class TetrisPane extends JPanel {
 	private JLabel nextPieceLabel;
 	private JLabel controlsLabel;
 	
-	private static final Color BACKGROUND_COLOR = new Color(20, 20, 30);
-	private static final Color GRID_COLOR = new Color(35, 35, 50);
-	private static final Color INFO_PANEL_COLOR = new Color(25, 25, 35);
-	private static final Color LABEL_COLOR = new Color(255, 180, 100);
-	private static final Color VALUE_COLOR = new Color(240, 240, 240);
+	private static final Color BACKGROUND_COLOR = new Color(230, 235, 245);
+	private static final Color GRID_COLOR = new Color(210, 220, 240);
+	private static final Color INFO_PANEL_COLOR = new Color(245, 247, 250);
+	private static final Color LABEL_COLOR = new Color(100, 120, 255);
+	private static final Color VALUE_COLOR = new Color(80, 80, 100);
 	
 	private static final String FONT_NAME = "Microsoft YaHei";
 	
@@ -126,7 +126,7 @@ public class TetrisPane extends JPanel {
 		JLabel[] controlLabels = createControlLabels();
 		for (JLabel label : controlLabels) {
 			label.setBounds(20, y, 140, 25);
-			label.setForeground(Color.LIGHT_GRAY);
+			label.setForeground(new Color(100, 100, 120));
 			infoPanel.add(label);
 			y += 25;
 		}
@@ -140,7 +140,7 @@ public class TetrisPane extends JPanel {
 	}
 	
 	private JLabel createInfoLabel(String text, String value, int y) {
-		JLabel label = new JLabel("<html>" + text + "<br><font size='+1' color='white'>" + value + "</font></html>");
+		JLabel label = new JLabel("<html>" + text + "<br><font size='+1' color='#505070'>" + value + "</font></html>");
 		label.setBounds(20, y, 140, 50);
 		label.setForeground(LABEL_COLOR);
 		label.setFont(new Font(FONT_NAME, Font.BOLD, 14));
@@ -204,7 +204,7 @@ public class TetrisPane extends JPanel {
 		int offsetX = 10;
 		int offsetY = 10;
 		
-		g2d.setColor(new Color(60, 60, 80));
+		g2d.setColor(new Color(200, 210, 230));
 		g2d.fillRect(offsetX - 2, offsetY - 2, COLUMNS * cellSize + 4, ROWS * cellSize + 4);
 		
 		g2d.setColor(GRID_COLOR);
@@ -219,7 +219,7 @@ public class TetrisPane extends JPanel {
 			}
 		}
 		
-		g2d.setColor(new Color(25, 25, 40));
+		g2d.setColor(new Color(220, 230, 245));
 		for (int i = 0; i <= ROWS; i++) {
 			g2d.drawLine(
 				offsetX,
@@ -254,10 +254,10 @@ public class TetrisPane extends JPanel {
 		}
 		
 		if (state.isPaused()) {
-			g2d.setColor(new Color(0, 0, 0, 150));
+			g2d.setColor(new Color(200, 200, 220, 180));
 			g2d.fillRect(offsetX, offsetY, COLUMNS * cellSize, ROWS * cellSize);
 			
-			g2d.setColor(Color.WHITE);
+			g2d.setColor(new Color(60, 80, 150));
 			g2d.setFont(new Font(FONT_NAME, Font.BOLD, 36));
 			String pauseText = config.getLanguage() == GameConfig.LANGUAGE_CHINESE ? "暂停" : "PAUSED";
 			int textWidth = g2d.getFontMetrics().stringWidth(pauseText);
@@ -401,16 +401,16 @@ public class TetrisPane extends JPanel {
 	
 	private void updateInfoLabels() {
 		if (scoreLabel != null) {
-			scoreLabel.setText("<html>" + getScoreText() + "<br><font size='+1' color='white'>" + state.getScore() + "</font></html>");
+			scoreLabel.setText("<html>" + getScoreText() + "<br><font size='+1' color='#505070'>" + state.getScore() + "</font></html>");
 		}
 		if (levelLabel != null) {
-			levelLabel.setText("<html>" + getLevelText() + "<br><font size='+1' color='white'>" + state.getLevel() + "</font></html>");
+			levelLabel.setText("<html>" + getLevelText() + "<br><font size='+1' color='#505070'>" + state.getLevel() + "</font></html>");
 		}
 		if (linesLabel != null) {
-			linesLabel.setText("<html>" + getLinesText() + "<br><font size='+1' color='white'>" + state.getLines() + "</font></html>");
+			linesLabel.setText("<html>" + getLinesText() + "<br><font size='+1' color='#505070'>" + state.getLines() + "</font></html>");
 		}
 		if (timeLabel != null) {
-			timeLabel.setText("<html>" + getTimeText() + "<br><font size='+1' color='white'>" + state.getFormattedTime() + "</font></html>");
+			timeLabel.setText("<html>" + getTimeText() + "<br><font size='+1' color='#505070'>" + state.getFormattedTime() + "</font></html>");
 		}
 	}
 	

@@ -35,12 +35,12 @@ public class SettingsPanel extends JPanel {
 	private JButton backButton;
 	private JButton applyButton;
 	
-	private static final Color BACKGROUND_COLOR = new Color(25, 25, 35);
-	private static final Color TITLE_COLOR = new Color(255, 180, 100);
-	private static final Color LABEL_COLOR = new Color(240, 240, 240);
-	private static final Color BUTTON_COLOR = new Color(60, 120, 100);
-	private static final Color BUTTON_HOVER_COLOR = new Color(80, 150, 130);
-	private static final Color PANEL_COLOR = new Color(35, 35, 45);
+	private static final Color BACKGROUND_COLOR = new Color(245, 247, 250);
+	private static final Color TITLE_COLOR = new Color(100, 120, 255);
+	private static final Color LABEL_COLOR = new Color(80, 80, 100);
+	private static final Color BUTTON_COLOR = new Color(70, 130, 255);
+	private static final Color BUTTON_HOVER_COLOR = new Color(100, 160, 255);
+	private static final Color PANEL_COLOR = new Color(235, 238, 245);
 	
 	private static final String FONT_NAME = "Microsoft YaHei";
 	
