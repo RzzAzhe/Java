@@ -1,26 +1,34 @@
 package tetris;
 
+import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.GradientPaint;
 import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.util.Arrays;
 import java.util.Random;
 import java.util.Timer;
 import java.util.TimerTask;
+import javax.swing.BorderFactory;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.SwingConstants;
+import javax.swing.border.Border;
 
 /**
- * ¶íÂŞË¹·½¿éÓÎÏ·³¡¾°Àà
+ * ä¿„ç½—æ–¯æ–¹å—æ¸¸æˆé¢æ¿
  * @author Leslie Leung
  */
 public class TetrisPane extends JPanel {
-	public static final int ROWS = 20;	//Õû¸ö³¡¾°µÄĞĞÊı
-	public static final int COLUMNS = 16;	//Õû¸ö³¡¾°µÄÁĞÊı
+	public static final int ROWS = 20;
+	public static final int COLUMNS = 16;
 	
-	/* ±íÊ¾7ÖÖ²»Í¬µÄËÄ¸ñ·½¿é */
 	public static final int I_SHAPED = 0;
 	public static final int S_SHAPED = 1;
 	public static final int T_SHAPED = 2;
@@ -29,221 +37,557 @@ public class TetrisPane extends JPanel {
 	public static final int O_SHAPED = 5;
 	public static final int J_SHAPED = 6;
 	
-	public static final int KIND = 7;	//±íÊ¾ËÄ¸ñ·½¿éÓĞ7¸öÖÖÀà
-	public static final int INIT_SPEED = 1000;	//±íÊ¾ÏÂÂäµÄ³õÊ¼ËÙ¶È
+	public static final int KIND = 7;
+	public static final int INIT_SPEED = 1000;
 	
-	private static int randomNum = 0;	//±íÊ¾ÒÑÉú³ÉµÄ¶íÂŞË¹·½¿éµÄÊıÄ¿
+	private static int randomNum = 0;
+	
+	private GameManager gameManager;
+	private GameConfig config;
+	private GameState state;
 	
 	private Random random;
-	private Tetromino currentTetromino;	//±íÊ¾µ±Ç°µÄËÄ¸ñ·½¿é
-	private Cell[][] wall;		//±íÊ¾Ç½£¬null±íÊ¾·½¿éÄÚÃ»¶ÔÏó
-	private Timer autoDrop;		//ÊµÏÖ×Ô¶¯ÏÂÂäµÄ¼ÆÊ±Æ÷
-	private KeyControl keyListener;	//±íÊ¾¼üÅÌÊÂ¼ş¼à¿Ø±äÁ¿
+	private Tetromino currentTetromino;
+	private Cell[][] wall;
+	private Timer autoDrop;
+	private KeyControl keyListener;
+	private Timer updateTimer;
+	
+	private JPanel infoPanel;
+	private JLabel scoreLabel;
+	private JLabel levelLabel;
+	private JLabel linesLabel;
+	private JLabel timeLabel;
+	private JLabel nextPieceLabel;
+	private JLabel controlsLabel;
+	
+	private static final Color BACKGROUND_COLOR = new Color(20, 20, 40);
+	private static final Color GRID_COLOR = new Color(40, 40, 70);
+	private static final Color INFO_PANEL_COLOR = new Color(30, 30, 60);
+	private static final Color LABEL_COLOR = new Color(100, 200, 255);
+	private static final Color VALUE_COLOR = Color.WHITE;
 	
 	/**
-	 * ¹¹Ôì·½·¨
+	 * æ„é€ å‡½æ•°
 	 */
 	public TetrisPane() {
-		setPreferredSize(new Dimension(COLUMNS * Cell.CELL_SIZE, ROWS * Cell.CELL_SIZE));
+		gameManager = GameManager.getInstance();
+		config = gameManager.getConfig();
+		state = gameManager.getState();
+		
+		setBackground(BACKGROUND_COLOR);
+		setLayout(new BorderLayout());
 		
 		random = new Random();
 		wall = new Cell[ROWS][COLUMNS];
 		autoDrop = new Timer();
 		keyListener = new KeyControl();
 		
-		randomOne();
+		initInfoPanel();
+		setupLayout();
 		
-		autoDrop.schedule(new DropExecution(), (long)interval(), (long)interval());
+		setFocusable(true);
+		addKeyListener(keyListener);
 	}
 	
-	/**
-	 * Ëæ»úÉú³ÉÒ»¸öËÄ¸ñ·½¿é
-	 */
+	private void initInfoPanel() {
+		infoPanel = new JPanel();
+		infoPanel.setBackground(INFO_PANEL_COLOR);
+		infoPanel.setPreferredSize(new Dimension(180, 0));
+		infoPanel.setLayout(null);
+		infoPanel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+		
+		int y = 20;
+		int labelHeight = 40;
+		int gap = 15;
+		
+		scoreLabel = createInfoLabel(getScoreText(), "0", y);
+		y += labelHeight + gap;
+		
+		levelLabel = createInfoLabel(getLevelText(), "1", y);
+		y += labelHeight + gap;
+		
+		linesLabel = createInfoLabel(getLinesText(), "0", y);
+		y += labelHeight + gap;
+		
+		timeLabel = createInfoLabel(getTimeText(), "00:00", y);
+		y += labelHeight + gap;
+		
+		nextPieceLabel = createInfoLabel(getNextText(), "", y);
+		nextPieceLabel.setVerticalAlignment(SwingConstants.TOP);
+		y += labelHeight + gap + 100;
+		
+		controlsLabel = createInfoLabel(getControlsTitleText(), "", y);
+		controlsLabel.setFont(new Font("Arial", Font.BOLD, 14));
+		y += labelHeight;
+		
+		JLabel[] controlLabels = createControlLabels();
+		for (JLabel label : controlLabels) {
+			label.setBounds(20, y, 140, 25);
+			label.setForeground(Color.LIGHT_GRAY);
+			infoPanel.add(label);
+			y += 25;
+		}
+		
+		infoPanel.add(scoreLabel);
+		infoPanel.add(levelLabel);
+		infoPanel.add(linesLabel);
+		infoPanel.add(timeLabel);
+		infoPanel.add(nextPieceLabel);
+		infoPanel.add(controlsLabel);
+	}
+	
+	private JLabel createInfoLabel(String text, String value, int y) {
+		JLabel label = new JLabel("<html>" + text + "<br><font size='+1' color='white'>" + value + "</font></html>");
+		label.setBounds(20, y, 140, 50);
+		label.setForeground(LABEL_COLOR);
+		label.setFont(new Font("Arial", Font.BOLD, 14));
+		label.setVerticalAlignment(SwingConstants.CENTER);
+		return label;
+	}
+	
+	private JLabel[] createControlLabels() {
+		if (config.getLanguage() == GameConfig.LANGUAGE_CHINESE) {
+			return new JLabel[] {
+				new JLabel("â† â†’ å·¦å³ç§»åŠ¨"),
+				new JLabel("â†“ ä¸‹ç§»"),
+				new JLabel("A é€†æ—¶é’ˆæ—‹è½¬"),
+				new JLabel("D é¡ºæ—¶é’ˆæ—‹è½¬"),
+				new JLabel("ç©ºæ ¼ ç¡¬é™"),
+				new JLabel("P æš‚åœ")
+			};
+		} else {
+			return new JLabel[] {
+				new JLabel("â† â†’ Move Left/Right"),
+				new JLabel("â†“ Move Down"),
+				new JLabel("A Rotate CCW"),
+				new JLabel("D Rotate CW"),
+				new JLabel("Space Hard Drop"),
+				new JLabel("P Pause")
+			};
+		}
+	}
+	
+	private void setupLayout() {
+		JPanel gameArea = new JPanel() {
+			private static final long serialVersionUID = 1L;
+			
+			@Override
+			protected void paintComponent(Graphics g) {
+				super.paintComponent(g);
+				paintGameArea(g);
+			}
+		};
+		gameArea.setBackground(BACKGROUND_COLOR);
+		gameArea.setPreferredSize(new Dimension(
+			COLUMNS * Cell.CELL_SIZE + 20,
+			ROWS * Cell.CELL_SIZE + 20
+		));
+		
+		add(gameArea, BorderLayout.CENTER);
+		add(infoPanel, BorderLayout.EAST);
+	}
+	
+	@Override
+	protected void paintComponent(Graphics g) {
+		super.paintComponent(g);
+		paintGameArea(g);
+	}
+	
+	private void paintGameArea(Graphics g) {
+		Graphics2D g2d = (Graphics2D) g;
+		g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+		
+		int cellSize = Cell.CELL_SIZE;
+		int offsetX = 10;
+		int offsetY = 10;
+		
+		g2d.setColor(new Color(50, 50, 80));
+		g2d.fillRect(offsetX - 2, offsetY - 2, COLUMNS * cellSize + 4, ROWS * cellSize + 4);
+		
+		g2d.setColor(GRID_COLOR);
+		for (int i = 0; i < ROWS; i++) {
+			for (int j = 0; j < COLUMNS; j++) {
+				g2d.fillRect(
+					offsetX + j * cellSize + 1,
+					offsetY + i * cellSize + 1,
+					cellSize - 2,
+					cellSize - 2
+				);
+			}
+		}
+		
+		g2d.setColor(new Color(30, 30, 50));
+		for (int i = 0; i <= ROWS; i++) {
+			g2d.drawLine(
+				offsetX,
+				offsetY + i * cellSize,
+				offsetX + COLUMNS * cellSize,
+				offsetY + i * cellSize
+			);
+		}
+		for (int j = 0; j <= COLUMNS; j++) {
+			g2d.drawLine(
+				offsetX + j * cellSize,
+				offsetY,
+				offsetX + j * cellSize,
+				offsetY + ROWS * cellSize
+			);
+		}
+		
+		for (int i = 0; i < ROWS; i++) {
+			for (int j = 0; j < COLUMNS; j++) {
+				if (wall[i][j] != null) {
+					paintCell(g2d, wall[i][j], offsetX, offsetY);
+				}
+			}
+		}
+		
+		if (currentTetromino != null) {
+			for (Cell cell : getCurrentCells()) {
+				paintCell(g2d, cell, offsetX, offsetY);
+			}
+			
+			paintGhostPiece(g2d, offsetX, offsetY);
+		}
+		
+		if (state.isPaused()) {
+			g2d.setColor(new Color(0, 0, 0, 150));
+			g2d.fillRect(offsetX, offsetY, COLUMNS * cellSize, ROWS * cellSize);
+			
+			g2d.setColor(Color.WHITE);
+			g2d.setFont(new Font("Arial", Font.BOLD, 36));
+			String pauseText = config.getLanguage() == GameConfig.LANGUAGE_CHINESE ? "æš‚åœ" : "PAUSED";
+			int textWidth = g2d.getFontMetrics().stringWidth(pauseText);
+			g2d.drawString(
+				pauseText,
+				offsetX + (COLUMNS * cellSize - textWidth) / 2,
+				offsetY + ROWS * cellSize / 2
+			);
+		}
+	}
+	
+	private void paintCell(Graphics2D g2d, Cell cell, int offsetX, int offsetY) {
+		int cellSize = Cell.CELL_SIZE;
+		int x = offsetX + cell.getX() * cellSize;
+		int y = offsetY + cell.getY() * cellSize;
+		
+		Color baseColor = getCellColor(cell);
+		
+		GradientPaint gradient = new GradientPaint(
+			x, y, baseColor.brighter(),
+			x + cellSize, y + cellSize, baseColor.darker()
+		);
+		g2d.setPaint(gradient);
+		g2d.fillRect(x + 2, y + 2, cellSize - 4, cellSize - 4);
+		
+		g2d.setColor(baseColor.brighter());
+		g2d.fillRect(x + 2, y + 2, cellSize - 4, 3);
+		g2d.fillRect(x + 2, y + 2, 3, cellSize - 4);
+		
+		g2d.setColor(baseColor.darker().darker());
+		g2d.fillRect(x + 2, y + cellSize - 5, cellSize - 4, 3);
+		g2d.fillRect(x + cellSize - 5, y + 2, 3, cellSize - 4);
+	}
+	
+	private void paintGhostPiece(Graphics2D g2d, int offsetX, int offsetY) {
+		if (currentTetromino == null) return;
+		
+		int cellSize = Cell.CELL_SIZE;
+		Cell[] ghostCells = calculateGhostPosition();
+		
+		for (Cell cell : ghostCells) {
+			int x = offsetX + cell.getX() * cellSize;
+			int y = offsetY + cell.getY() * cellSize;
+			
+			Color baseColor = getCellColor(cell);
+			g2d.setColor(new Color(
+				baseColor.getRed() / 2,
+				baseColor.getGreen() / 2,
+				baseColor.getBlue() / 2,
+				100
+			));
+			
+			g2d.drawRect(x + 2, y + 2, cellSize - 4, cellSize - 4);
+		}
+	}
+	
+	private Cell[] calculateGhostPosition() {
+		if (currentTetromino == null) return new Cell[0];
+		
+		Cell[] cells = getCurrentCells();
+		Cell[] ghostCells = new Cell[cells.length];
+		
+		for (int i = 0; i < cells.length; i++) {
+			ghostCells[i] = new Cell(cells[i].getX(), cells[i].getY(), getCellColorIndex(cells[i]));
+		}
+		
+		while (!isGhostReachBottom(ghostCells)) {
+			for (Cell cell : ghostCells) {
+				cell.setY(cell.getY() + 1);
+			}
+		}
+		
+		return ghostCells;
+	}
+	
+	private boolean isGhostReachBottom(Cell[] cells) {
+		for (Cell cell : cells) {
+			int y = cell.getY() + 1;
+			if (y >= ROWS || (y >= 0 && cell.getX() >= 0 && cell.getX() < COLUMNS && wall[y][cell.getX()] != null)) {
+				return true;
+			}
+		}
+		return false;
+	}
+	
+	private Color getCellColor(Cell cell) {
+		switch (cell.getColor()) {
+			case Cell.COLOR_CYAN: return Color.CYAN;
+			case Cell.COLOR_BLUE: return Color.BLUE;
+			case Cell.COLOR_GREEN: return Color.GREEN;
+			case Cell.COLOR_YELLOW: return Color.YELLOW;
+			case Cell.COLOR_ORANGE: return Color.ORANGE;
+			case Cell.COLOR_RED: return Color.RED;
+			case Cell.COLOR_PINK: return Color.PINK;
+			default: return Color.GRAY;
+		}
+	}
+	
+	private int getCellColorIndex(Cell cell) {
+		switch (cell.getColor()) {
+			case Cell.COLOR_CYAN: return 0;
+			case Cell.COLOR_BLUE: return 1;
+			case Cell.COLOR_GREEN: return 2;
+			case Cell.COLOR_YELLOW: return 3;
+			case Cell.COLOR_ORANGE: return 4;
+			case Cell.COLOR_RED: return 5;
+			case Cell.COLOR_PINK: return 6;
+			default: return 0;
+		}
+	}
+	
+	public void resetGame() {
+		randomNum = 0;
+		random = new Random();
+		wall = new Cell[ROWS][COLUMNS];
+		
+		if (autoDrop != null) {
+			autoDrop.cancel();
+		}
+		autoDrop = new Timer();
+		
+		if (updateTimer != null) {
+			updateTimer.cancel();
+		}
+		
+		randomOne();
+		
+		updateTimer = new Timer();
+		updateTimer.scheduleAtFixedRate(new TimerTask() {
+			@Override
+			public void run() {
+				updateUI();
+			}
+		}, 0, 1000);
+		
+		autoDrop.schedule(new DropExecution(), (long) interval(), (long) interval());
+		
+		updateInfoLabels();
+		requestFocusInWindow();
+	}
+	
+	private void updateInfoLabels() {
+		if (scoreLabel != null) {
+			scoreLabel.setText("<html>" + getScoreText() + "<br><font size='+1' color='white'>" + state.getScore() + "</font></html>");
+		}
+		if (levelLabel != null) {
+			levelLabel.setText("<html>" + getLevelText() + "<br><font size='+1' color='white'>" + state.getLevel() + "</font></html>");
+		}
+		if (linesLabel != null) {
+			linesLabel.setText("<html>" + getLinesText() + "<br><font size='+1' color='white'>" + state.getLines() + "</font></html>");
+		}
+		if (timeLabel != null) {
+			timeLabel.setText("<html>" + getTimeText() + "<br><font size='+1' color='white'>" + state.getFormattedTime() + "</font></html>");
+		}
+	}
+	
+	@Override
+	public void updateUI() {
+		super.updateUI();
+		updateInfoLabels();
+		repaint();
+	}
+	
 	public void randomOne() {
 		Tetromino tetromino = null;
 		
-		/* Ëæ»úÉú³É7ÖÖËÄ¸ñ·½¿éµÄÆäÖĞÒ»ÖÖ */
-		switch(random.nextInt(KIND)) {
+		switch (random.nextInt(KIND)) {
 			case I_SHAPED: 
 				tetromino = new IShaped();
 				break;
 			case S_SHAPED: 
 				tetromino = new SShaped();
-			   	break;
+				break;
 			case T_SHAPED: 
 				tetromino = new TShaped();
-			    break;
+				break;
 			case Z_SHAPED: 
 				tetromino = new ZShaped();
-			    break;
+				break;
 			case L_SHAPED: 
 				tetromino = new LShaped();
-			    break;
+				break;
 			case O_SHAPED: 
 				tetromino = new OShaped();
-			    break;
+				break;
 			case J_SHAPED: 
 				tetromino = new JShaped();
-			    break;
+				break;
 		}
-		currentTetromino = tetromino;	//µ±Ç°µÄËÄ¸ñ·½¿éÎªÉú³ÉµÄËÄ¸ñ·½¿é
-		randomNum ++;
+		currentTetromino = tetromino;
+		randomNum++;
 	}
 	
-	/**
-	 * ÅĞ¶ÏÍæ¼ÒÊÇ·ñÊäÁË
-	 * @return true£¬ÊäÁË£»false£¬Ã»Êä
-	 */
 	public boolean isGameOver() {
-		int x, y;	//µ±Ç°¶íÂŞË¹·½¿é¸ñ×ÓµÄºá×ø±êºÍ×İ×ø±ê
-		for(int i = 0; i < getCurrentCells().length; i ++) {
+		int x, y;
+		for (int i = 0; i < getCurrentCells().length; i++) {
 			x = getCurrentCells()[i].getX();
 			y = getCurrentCells()[i].getY();
 			
-			if(isContain(x, y)) {//¿´Æä¸ÕÉú³ÉµÄÎ»ÖÃÊÇ·ñÒÑ´æÔÚ·½¿é¶ÔÏó£¬´æÔÚµÄ»°£¬±íÊ¾ÊäÁË
+			if (isContain(x, y)) {
 				return true;
 			}
 		}
-		
 		return false;
 	}
 	
-	/**
-	 * Ã¿Éú³ÉÒ»¸ö¶íÂŞË¹·½¿é£¬Í¨¹ı¸Ä±äTimerTaskµÄÊ±¼ä¼ä¸ôÀ´¼Ó¿ìÏÂÂäËÙ¶È
-	 * @return Ê±¼ä¼ä¸ô
-	 */
 	public double interval() {
-		return INIT_SPEED * Math.pow((double)39 / 38, 0 - randomNum);
+		int level = state.getLevel();
+		int difficultyMultiplier = config.getSpeedMultiplier();
+		return INIT_SPEED * Math.pow((double) 39 / 38, 0 - (randomNum + level * 5)) * (1 + difficultyMultiplier * 0.5);
 	}
 	
-	/**
-	 * ·µ»ØKeyControlÀàµÄÊµÀı
-	 * @return KeyControlÀàÊµÀı
-	 */
 	public KeyControl getInnerInstanceOfKeyControl() {
 		return keyListener;
 	}
 	
-	/**
-	 * ÄÚ²¿Àà£¬ÓÃÓÚÊµÏÖ¶íÂŞË¹·½¿éµÄ×Ô¶¯ÏÂÂä
-	 * @author Leslie Leung
-	 */
 	private class DropExecution extends TimerTask {	
 		@Override
 		public void run() {
-			// TODO Auto-generated method stub
-			
-			if(isGameOver()) {//Èç¹ûÊäÁË
-				JOptionPane.showMessageDialog(null, "ÄãÊäÁË");
-				autoDrop.cancel();
-				removeKeyListener(keyListener);
+			if (state.isPaused()) {
 				return;
 			}
 			
-			if(!isReachBottomEdge()) {
+			if (isGameOver()) {
+				autoDrop.cancel();
+				if (updateTimer != null) {
+					updateTimer.cancel();
+				}
+				gameManager.showGameOver();
+				return;
+			}
+			
+			if (!isReachBottomEdge()) {
 				currentTetromino.softDrop();
 			} else {
-				landIntoWall();		//°Ñ¶íÂŞË¹·½¿éÌí¼Óµ½Ç½ÉÏ
-				removeRows();	//ÈçÂúĞĞ£¬É¾³ıĞĞ
-				randomOne();	//ÂíÉÏĞÂ½¨Ò»¸ö¶íÂŞË¹·½¿é
+				landIntoWall();
+				removeRows();
+				randomOne();
 				
 				autoDrop.cancel();
 				autoDrop = new Timer();
-				autoDrop.schedule(new DropExecution(), (long)interval(), (long)interval());
+				autoDrop.schedule(new DropExecution(), (long) interval(), (long) interval());
 			}
 			
 			repaint();
 		}	
 	}
 	
-	/**
-	 * °Ñ¶íÂŞË¹·½¿éÌí¼Óµ½Ç½ÉÏ
-	 */
 	public void landIntoWall() {
-		int x, y;	//¶¨Òå¶íÂŞË¹·½¿é²»ÄÜÒÆ¶¯ºóµÄºá×ø±êºÍ×İ×ø±ê
+		int x, y;
 		
-		for(int i = 0; i < getCurrentCells().length; i ++) {
+		for (int i = 0; i < getCurrentCells().length; i++) {
 			x = getCurrentCells()[i].getX();
 			y = getCurrentCells()[i].getY();
 			
-			wall[y][x] = getCurrentCells()[i];	//Ìí¼Óµ½Ç½ÉÏ
+			wall[y][x] = getCurrentCells()[i];
 		}
 	}
 	
-	/**
-	 * ÄÚ²¿Àà£¬ÓÃÓÚÊµÏÖ¼üÅÌµÄÊÂ¼ş¿ØÖÆ
-	 * @author Leslie Leung
-	 */
 	private class KeyControl extends KeyAdapter {
 		@Override
 		public void keyPressed(KeyEvent e) {
-			switch(e.getKeyCode()) {
-				case KeyEvent.VK_LEFT: //Íù×óÒÆ¶¯
-					
-					if(!isReachLeftEdge()) {//µ±¶íÂŞË¹·½¿éÃ»µ½´ï×ó±ß½çÊ±£¬Íù×óÒÆ¶¯
+			if (state.isPaused() && e.getKeyCode() != KeyEvent.VK_P) {
+				return;
+			}
+			
+			switch (e.getKeyCode()) {
+				case KeyEvent.VK_LEFT:
+					if (!isReachLeftEdge()) {
 						currentTetromino.moveLeft();
 						repaint();
 					}					
 					break;
 					
-				case KeyEvent.VK_RIGHT:	//ÍùÓÒÒÆ¶¯
-					
-					if(!isReachRightEdge()) {//µ±¶íÂŞË¹·½¿éÃ»µ½´ïÓÒ±ß½çÊ±£¬ÍùÓÒÒÆ¶¯
+				case KeyEvent.VK_RIGHT:
+					if (!isReachRightEdge()) {
 						currentTetromino.moveRight();
 						repaint();
 					}
 					break;
 				
-				case KeyEvent.VK_DOWN:	//ÏòÏÂÒÆ¶¯
-					
-					if(!isReachBottomEdge()) {//µ±¶íÂŞË¹·½¿éÃ»µ½´ïÏÂ±ß½çÊ±£¬ÍùÏÂÒÆ¶¯
+				case KeyEvent.VK_DOWN:
+					if (!isReachBottomEdge()) {
 						currentTetromino.softDrop();
 						repaint();
 					}
-					
 					break;
 					
-				case KeyEvent.VK_SPACE:	//Ó²ÏÂÂä
-					
-					hardDrop();	//Ó²ÏÂÂä
-					landIntoWall();		//Ìí¼Óµ½Ç½ÖĞ
-					removeRows();	//ÈçÂúĞĞ£¬É¾³ıĞĞ
+				case KeyEvent.VK_SPACE:
+					hardDrop();
+					landIntoWall();
+					removeRows();
 					
 					randomOne();
 					autoDrop.cancel();
 					autoDrop = new Timer();
-					autoDrop.schedule(new DropExecution(), (long)interval(), (long)interval());
+					autoDrop.schedule(new DropExecution(), (long) interval(), (long) interval());
 					
 					repaint();
 					break;
 					
-				case KeyEvent.VK_D:	//Ë³Ê±Õë×ª
-					
-					if(!clockwiseRotateIsOutOfBounds() && !(currentTetromino instanceof OShaped)) {//¶íÂŞË¹·½¿éÃ»Ô½½çÇÒÆä²»ÎªOĞÎÊ±£¬Ğı×ª
+				case KeyEvent.VK_D:
+					if (!clockwiseRotateIsOutOfBounds() && !(currentTetromino instanceof OShaped)) {
 						currentTetromino.clockwiseRotate(getAxis(), getRotateCells());
 						repaint();
 					}
 					break;
 					
-				case KeyEvent.VK_A:	//ÄæÊ±Õë×ª
-					
-					if(!anticlockwiseRotateIsOutOfBounds() && !(currentTetromino instanceof OShaped)) {//¶íÂŞË¹·½¿éÃ»Ô½½çÇÒÆä²»ÎªOĞÎÊ±£¬Ğı×ª
+				case KeyEvent.VK_A:
+					if (!anticlockwiseRotateIsOutOfBounds() && !(currentTetromino instanceof OShaped)) {
 						currentTetromino.anticlockwiseRotate(getAxis(), getRotateCells());
 						repaint();
 					}
+					break;
+					
+				case KeyEvent.VK_P:
+					togglePause();
 					break;
 			}
 		}
 	}
 	
-	/**
-	 * ÄÚ²¿Àà£¬IĞÎµÄËÄ¸ñ·½¿é£¬¼Ì³ĞÁËTetrominoÀà
-	 * @author Leslie Leung
-	 */
+	private void togglePause() {
+		if (state.isPaused()) {
+			state.resumeGame();
+		} else {
+			state.pauseGame();
+		}
+		repaint();
+	}
+	
 	private class IShaped extends Tetromino {
-		/**
-		 * ¹¹Ôì·½·¨
-		 */
 		public IShaped() {
 			cells = new Cell[4];
 			
@@ -252,7 +596,6 @@ public class TetrisPane extends JPanel {
 			cells[2] = new Cell(5, 0, Cell.COLOR_CYAN);
 			cells[3] = new Cell(6, 0, Cell.COLOR_CYAN);
 			
-			/* ÉèÖÃĞı×ªÖáºÍÒªĞı×ªµÄ¸ñ×Ó */
 			setAxis();
 			setRotateCells();
 			
@@ -260,14 +603,7 @@ public class TetrisPane extends JPanel {
 		}
 	}
 	
-	/**
-	 * ÄÚ²¿Àà£¬SĞÎµÄËÄ¸ñ·½¿é£¬¼Ì³ĞÁËTetrominoÀà
-	 * @author Leslie Leung
-	 */
 	private class SShaped extends Tetromino {
-		/**
-		 * ¹¹Ôì·½·¨
-		 */
 		public SShaped() {
 			cells = new Cell[4];
 			
@@ -276,7 +612,6 @@ public class TetrisPane extends JPanel {
 			cells[2] = new Cell(3, 1, Cell.COLOR_BLUE);
 			cells[3] = new Cell(4, 1, Cell.COLOR_BLUE);
 			
-			/* ÉèÖÃĞı×ªÖáºÍÒªĞı×ªµÄ¸ñ×Ó */
 			setAxis();
 			setRotateCells();
 			
@@ -284,14 +619,7 @@ public class TetrisPane extends JPanel {
 		}
 	}
 	
-	/**
-	 * ÄÚ²¿Àà£¬TĞÎµÄËÄ¸ñ·½¿é£¬¼Ì³ĞÁËTetrominoÀà
-	 * @author Leslie Leung
-	 */
 	private class TShaped extends Tetromino {
-		/**
-		 * ¹¹Ôì·½·¨
-		 */
 		public TShaped() {
 			cells = new Cell[4];
 			
@@ -300,7 +628,6 @@ public class TetrisPane extends JPanel {
 			cells[2] = new Cell(5, 0, Cell.COLOR_GREEN);
 			cells[3] = new Cell(4, 1, Cell.COLOR_GREEN);
 			
-			/* ÉèÖÃĞı×ªÖáºÍÒªĞı×ªµÄ¸ñ×Ó */
 			setAxis();
 			setRotateCells();
 			
@@ -308,14 +635,7 @@ public class TetrisPane extends JPanel {
 		}
 	}
 	
-	/**
-	 * ÄÚ²¿Àà£¬ZĞÎµÄËÄ¸ñ·½¿é£¬¼Ì³ĞÁËTetrominoÀà
-	 * @author Leslie Leung
-	 */
 	private class ZShaped extends Tetromino {
-		/**
-		 * ¹¹Ôì·½·¨
-		 */
 		public ZShaped() {
 			cells = new Cell[4];
 			
@@ -324,7 +644,6 @@ public class TetrisPane extends JPanel {
 			cells[0] = new Cell(4, 1, Cell.COLOR_ORANGE);
 			cells[3] = new Cell(5, 1, Cell.COLOR_ORANGE);
 			
-			/* ÉèÖÃĞı×ªÖáºÍÒªĞı×ªµÄ¸ñ×Ó */
 			setAxis();
 			setRotateCells();
 			
@@ -332,14 +651,7 @@ public class TetrisPane extends JPanel {
 		}
 	}
 	
-	/**
-	 * ÄÚ²¿Àà£¬LĞÎµÄËÄ¸ñ·½¿é£¬¼Ì³ĞÁËTetrominoÀà
-	 * @author Leslie Leung
-	 */
 	private class LShaped extends Tetromino {
-		/**
-		 * ¹¹Ôì·½·¨
-		 */
 		public LShaped() {
 			cells = new Cell[4];
 			
@@ -348,7 +660,6 @@ public class TetrisPane extends JPanel {
 			cells[2] = new Cell(5, 0, Cell.COLOR_PINK);
 			cells[3] = new Cell(3, 1, Cell.COLOR_PINK);
 			
-			/* ÉèÖÃĞı×ªÖáºÍÒªĞı×ªµÄ¸ñ×Ó */
 			setAxis();
 			setRotateCells();
 			
@@ -356,14 +667,7 @@ public class TetrisPane extends JPanel {
 		}
 	}
 	
-	/**
-	 * ÄÚ²¿Àà£¬OĞÎµÄËÄ¸ñ·½¿é£¬¼Ì³ĞÁËTetrominoÀà
-	 * @author Leslie Leung
-	 */
 	private class OShaped extends Tetromino {
-		/**
-		 * ¹¹Ôì·½·¨
-		 */
 		public OShaped() {
 			cells = new Cell[4];
 			
@@ -372,7 +676,6 @@ public class TetrisPane extends JPanel {
 			cells[2] = new Cell(4, 1, Cell.COLOR_RED);
 			cells[3] = new Cell(5, 1, Cell.COLOR_RED);
 			
-			/* ÉèÖÃĞı×ªÖáºÍÒªĞı×ªµÄ¸ñ×Ó */
 			setAxis();
 			setRotateCells();
 			
@@ -380,14 +683,7 @@ public class TetrisPane extends JPanel {
 		}
 	}
 	
-	/**
-	 * ÄÚ²¿Àà£¬JĞÎµÄËÄ¸ñ·½¿é£¬¼Ì³ĞÁËTetrominoÀà
-	 * @author Leslie Leung
-	 */
 	private class JShaped extends Tetromino {
-		/**
-		 * ¹¹Ôì·½·¨
-		 */
 		public JShaped() {
 			cells = new Cell[4];
 			
@@ -396,7 +692,6 @@ public class TetrisPane extends JPanel {
 			cells[2] = new Cell(5, 0, Cell.COLOR_YELLOW);
 			cells[3] = new Cell(5, 1, Cell.COLOR_YELLOW);
 			
-			/* ÉèÖÃĞı×ªÖáºÍÒªĞı×ªµÄ¸ñ×Ó */
 			setAxis();
 			setRotateCells();
 			
@@ -404,130 +699,120 @@ public class TetrisPane extends JPanel {
 		}
 	}
 	
-	/**
-	 * É¾³ıÈô¸ÉĞĞ
-	 */
 	public void removeRows() {
-		for(int i = 0; i < getCurrentCells().length; i ++) {
-			removeRow(getCurrentCells()[i].getY());
+		int removedCount = 0;
+		for (int i = 0; i < ROWS; i++) {
+			if (removeSingleRow(i)) {
+				removedCount++;
+				i--;
+			}
+		}
+		
+		if (removedCount > 0) {
+			state.addLines(removedCount);
+			updateInfoLabels();
 		}
 	}
 	
-	/**
-	 * »ñÈ¡Ğı×ªÖá
-	 * @return Ğı×ªÖá
-	 */
+	private boolean removeSingleRow(int rowIndex) {
+		for (int j = 0; j < COLUMNS; j++) {
+			if (wall[rowIndex][j] == null) {
+				return false;
+			}
+		}
+		
+		for (int k = rowIndex; k >= 1; k--) {
+			System.arraycopy(wall[k - 1], 0, wall[k], 0, COLUMNS);
+			
+			for (int m = 0; m < COLUMNS; m++) {
+				if (wall[k][m] != null) {
+					wall[k][m].setY(wall[k][m].getY() + 1);
+				}
+			}
+		}
+		Arrays.fill(wall[0], null);
+		return true;
+	}
+	
 	public Cell getAxis() {
 		return currentTetromino.getAxis();
 	}
 	
-	/**
-	 * »ñÈ¡ĞèÒªĞı×ªµÄ¸ñ×Ó
-	 * @return ĞèÒªĞı×ªµÄ¸ñ×Ó
-	 */
 	public Cell[] getRotateCells() {
 		return currentTetromino.getRotateCells();
 	}
 	
-	/**
-	 * »ñÈ¡µ±Ç°¶íÂŞË¹·½¿éµÄËùÓĞ¸ñ×Ó
-	 * @return µ±Ç°¶íÂŞË¹·½¿éµÄËùÓĞ¸ñ×Ó
-	 */
 	public Cell[] getCurrentCells() {
 		return currentTetromino.getCells();
 	}
 	
-	/**
-	 * ÅĞ¶Ï¶íÂŞË¹·½¿éÊÇ·ñµ½´ïµ×²¿(°üÀ¨ÊÇ·ñµ½´ïÃæ°åµ×²¿ºÍÏÂÒ»Î»ÖÃÊÇ·ñÓĞ·½¿é)
-	 * @return true£¬µ½´ï£»false£¬Ã»µ½´ï
-	 */
 	public boolean isReachBottomEdge() {
-		int oldY, newY, oldX;		//¶¨Òå¸ñ×Ó¾ÉµÄ×İ×ø±ê¡¢ĞÂµÄ×İ×ø±êºÍ¾ÉµÄºá×ø±ê
+		int oldY, newY, oldX;
 		
-		for(int i = 0; i < getCurrentCells().length; i ++) {
+		for (int i = 0; i < getCurrentCells().length; i++) {
 			oldY = getCurrentCells()[i].getY();
 			newY = oldY + 1;
 			oldX = getCurrentCells()[i].getX();
 			
-			if(oldY == ROWS - 1) {//µ½´ïÃæ°åµ×²¿
+			if (oldY == ROWS - 1) {
 				return true;
 			}
 			
-			if(isContain(oldX, newY)) {//ÏÂÒ»Î»ÖÃÓĞ·½¿é
+			if (isContain(oldX, newY)) {
 				return true;
 			}
 		}
 		return false;
 	}
 	
-	/**
-	 * ÅĞ¶Ï¶íÂŞË¹·½¿éÊÇ·ñµ½´ï×ó±ß½ç(°üÀ¨ÊÇ·ñ³¬³öÃæ°å×ó±ß½çºÍÏÂÒ»Î»ÖÃÊÇ·ñ³öÏÖÓëÆäËû·½¿éÅö×²)
-	 * @return true£¬ÒÑµ½´ï£»false£¬Ã»µ½´ï
-	 */
 	public boolean isReachLeftEdge() {
-		int oldX, newX, oldY;		//¶¨Òå¸ñ×Ó¾ÉµÄºá×ø±ê¡¢ĞÂµÄºá×ø±êºÍ¾ÉµÄ×İ×ø±ê
+		int oldX, newX, oldY;
 		
-		for(int i = 0; i < getCurrentCells().length; i ++) {
+		for (int i = 0; i < getCurrentCells().length; i++) {
 			oldX = getCurrentCells()[i].getX();
 			newX = oldX - 1;
 			oldY = getCurrentCells()[i].getY();
 			
-			if(oldX == 0 || isContain(newX, oldY)) {//µ½´ï×ó±ß½ç
-				return true;
-			}
-			
-			if(isContain(newX, oldY)) {//ÏÂÒ»Î»ÖÃÓĞ·½¿é
+			if (oldX == 0 || isContain(newX, oldY)) {
 				return true;
 			}
 		}
 		return false;
 	}
 	
-	/**
-	 * ÅĞ¶Ï¶íÂŞË¹·½¿éÊÇ·ñµ½´ïÓÒ±ß½ç(°üÀ¨ÊÇ·ñ³¬³öÃæ°åÓÒ±ß½çºÍÏÂÒ»Î»ÖÃÊÇ·ñ³öÏÖÓëÆäËû·½¿éÅö×²)
-	 * @return true£¬ÒÑµ½´ï£»false£¬Ã»µ½´ï
-	 */
 	public boolean isReachRightEdge() {
-		int oldX, newX, oldY;		//¶¨Òå¸ñ×Ó¾ÉµÄºá×ø±ê¡¢ĞÂµÄºá×ø±êºÍ¾ÉµÄ×İ×ø±ê
+		int oldX, newX, oldY;
 		
-		for(int i = 0; i < getCurrentCells().length; i ++) {
+		for (int i = 0; i < getCurrentCells().length; i++) {
 			oldX = getCurrentCells()[i].getX();
 			newX = oldX + 1;
 			oldY = getCurrentCells()[i].getY();
 			
-			if(oldX == COLUMNS - 1 || isContain(newX, oldY)) {//µ½´ïÓÒ±ß½ç
-				return true;
-			}
-			
-			if(isContain(newX, oldY)) {//ÏÂÒ»Î»ÖÃÓĞ·½¿é
+			if (oldX == COLUMNS - 1 || isContain(newX, oldY)) {
 				return true;
 			}
 		}
 		return false;
 	}
 	
-	/**
-	 * ÅĞ¶Ï¶íÂŞË¹·½¿éË³Ê±Õë×ªºóÊÇ·ñ³¬³ö±ß½ç(°üÀ¨ÊÇ·ñ³¬³öÃæ°å±ß½çºÍÏÂÒ»Î»ÖÃÊÇ·ñÓĞ·½¿é)
-	 * @return true£¬³¬³ö±ß½ç£»false£¬Ã»³¬±ß½ç
-	 */
 	public boolean clockwiseRotateIsOutOfBounds() {
-		int oldX;	//rotateCellµÄºá×ø±ê
-		int oldY;	//rotateCellµÄ×İ×ø±ê
-		int newX;	//rotateCellĞı×ªºóµÄºá×ø±ê
-		int newY;	//rotateCellĞı×ªºóµÄ×İ×ø±ê
+		int oldX;
+		int oldY;
+		int newX;
+		int newY;
 		
-		for(int i = 0; i < 3; i ++) {
+		for (int i = 0; i < 3; i++) {
 			oldX = getRotateCells()[i].getX();
 			oldY = getRotateCells()[i].getY();
 			
-			newX = getAxis().getX() - oldY + getAxis().getY();	//ĞÂºá×ø±ê¼ÆËãËã·¨
-			newY = getAxis().getY() + oldX - getAxis().getX();	//ĞÂ×İ×ø±ê¼ÆËãËã·¨
+			newX = getAxis().getX() - oldY + getAxis().getY();
+			newY = getAxis().getY() + oldX - getAxis().getX();
 			
-			if(newX < 0 || newY < 0 || newX > COLUMNS - 1 || newY > ROWS - 1) {//Èç¹ûÔ½½ç£¬·µ»Øtrue
+			if (newX < 0 || newY < 0 || newX > COLUMNS - 1 || newY > ROWS - 1) {
 				return true;
 			}
 			
-			if(isContain(newX, newY)) {//Èç¹ûÔ½½ç£¬·µ»Øtrue
+			if (isContain(newX, newY)) {
 				return true;
 			}
 		}
@@ -535,28 +820,24 @@ public class TetrisPane extends JPanel {
 		return false;
 	}
 	
-	/**
-	 * ÅĞ¶Ï¶íÂŞË¹·½¿éÄæÊ±Õë×ªºóÊÇ·ñ³¬³ö±ß½ç(°üÀ¨ÊÇ·ñ³¬³öÃæ°å±ß½çºÍÏÂÒ»Î»ÖÃÊÇ·ñÓĞ·½¿é)
-	 * @return true£¬³¬³ö±ß½ç£»false£¬Ã»³¬±ß½ç
-	 */
 	public boolean anticlockwiseRotateIsOutOfBounds() {
-		int oldX;	//rotateCellµÄºá×ø±ê
-		int oldY;	//rotateCellµÄ×İ×ø±ê
-		int newX;	//rotateCellĞı×ªºóµÄºá×ø±ê
-		int newY;	//rotateCellĞı×ªºóµÄ×İ×ø±ê
+		int oldX;
+		int oldY;
+		int newX;
+		int newY;
 		
-		for(int i = 0; i < 3; i ++) {
+		for (int i = 0; i < 3; i++) {
 			oldX = getRotateCells()[i].getX();
 			oldY = getRotateCells()[i].getY();
 			
-			newX = getAxis().getX() - getAxis().getY() + oldY;	//ĞÂºá×ø±ê¼ÆËãËã·¨
-			newY = getAxis().getY() + getAxis().getX() - oldX;	//ĞÂ×İ×ø±ê¼ÆËãËã·¨
+			newX = getAxis().getX() - getAxis().getY() + oldY;
+			newY = getAxis().getY() + getAxis().getX() - oldX;
 			
-			if(newX < 0 || newY < 0 || newX > COLUMNS - 1 || newY > ROWS - 1) {//Èç¹ûÔ½½ç£¬·µ»Øtrue
+			if (newX < 0 || newY < 0 || newX > COLUMNS - 1 || newY > ROWS - 1) {
 				return true;
 			}
 			
-			if(isContain(newX, newY)) {//Èç¹ûÔ½½ç£¬·µ»Øtrue
+			if (isContain(newX, newY)) {
 				return true;
 			}
 		}
@@ -564,79 +845,40 @@ public class TetrisPane extends JPanel {
 		return false;
 	}
 	
-	/**
-	 * ÅĞ¶ÏÄ³¸ö¸ñ×ÓÊÇ·ñ´æÔÚ·½¿é¶ÔÏó
-	 * @param x ºá×ø±ê
-	 * @param y ×İ×ø±ê
-	 * @return true£¬´æÔÚ¶ÔÏó£»false£¬²»´æÔÚ¶ÔÏó
-	 */
 	public boolean isContain(int x, int y) {
-		if(wall[y][x] == null) {
+		if (y < 0 || y >= ROWS || x < 0 || x >= COLUMNS) {
 			return false;
-		} else {
-			return true;
 		}
+		return wall[y][x] != null;
 	}
 	
-	/**
-	 * ÊµÏÖ¶íÂŞË¹·½¿éµÄÓ²ÏÂÂä
-	 */
 	public void hardDrop() {
-		while(!isReachBottomEdge()) {
+		while (!isReachBottomEdge()) {
 			currentTetromino.softDrop();
 		}
 	}
 	
-	/**
-	 * Ïû³ıµ¥ĞĞ
-	 * @param i ĞĞµÄÏÂ±ê
-	 */
-	public void removeRow(int i) {
-		int oldY, newY;	
-		
-		for(int j = 0; j < COLUMNS; j ++) {
-			if(wall[i][j] == null) {//Èç¹ûÆäÖĞÒ»¸ö·½¿éÃ»ÓĞÌîÂú£¬return
-				return;
-			}
-		}
-		
-		/* Ïû³ıĞĞ²¢°Ñ¸ÃĞĞÉÏÃæµÄ·½¿éÍùÏÂÒÆ */
-		for(int k = i; k >= 1; k --){
-			System.arraycopy(wall[k - 1], 0, wall[k], 0, COLUMNS);
-			
-			for(int m = 0; m < COLUMNS; m ++) {
-				if(wall[k][m] != null) {//¶ÔÓÚ²»ÊÇ¿ÕµÄ¶ÔÏó£¬ÒªÖØÉèÆä×İ×ø±ê
-					oldY = wall[k][m].getY();
-					newY = oldY + 1;
-					wall[k][m].setY(newY);				
-				}
-			}
-			
-		}
-		Arrays.fill(wall[0], null);
+	private String getScoreText() {
+		return config.getLanguage() == GameConfig.LANGUAGE_CHINESE ? "åˆ†æ•°" : "Score";
 	}
 	
-	@Override
-	public void paint(Graphics g) {
-		g.setColor(Color.BLACK);
-		g.fillRect(0, 0, getBounds().width, getBounds().height);
-		
-		/* »­Ç½ */
-		for(int i = 0; i < ROWS; i ++) {
-			for(int j = 0; j < COLUMNS; j ++) {
-				if(wall[i][j] == null) {//Ä³µãµÄ·½¿éÎª¿ÕÊ±
-					g.setColor(Color.WHITE);
-					g.fillRect(j * Cell.CELL_SIZE + 1, i * Cell.CELL_SIZE + 1, Cell.CELL_SIZE - 2, Cell.CELL_SIZE - 2);
-				} else {//µ±·½¿é²»Îª¿ÕÊ±
-					wall[i][j].paintCell(g);
-				}
-			}
-		}
-		
-		/* »­µ±Ç°¶íÂŞË¹·½¿é */
-		for(int i = 0; i < getCurrentCells().length; i ++) {
-			getCurrentCells()[i].paintCell(g);
-		}
-		
+	private String getLevelText() {
+		return config.getLanguage() == GameConfig.LANGUAGE_CHINESE ? "ç­‰çº§" : "Level";
+	}
+	
+	private String getLinesText() {
+		return config.getLanguage() == GameConfig.LANGUAGE_CHINESE ? "æ¶ˆé™¤è¡Œæ•°" : "Lines";
+	}
+	
+	private String getTimeText() {
+		return config.getLanguage() == GameConfig.LANGUAGE_CHINESE ? "æ—¶é—´" : "Time";
+	}
+	
+	private String getNextText() {
+		return config.getLanguage() == GameConfig.LANGUAGE_CHINESE ? "ä¸‹ä¸€ä¸ª" : "Next";
+	}
+	
+	private String getControlsTitleText() {
+		return config.getLanguage() == GameConfig.LANGUAGE_CHINESE ? "æ“ä½œè¯´æ˜" : "Controls";
 	}
 }

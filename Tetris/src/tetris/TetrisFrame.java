@@ -1,42 +1,56 @@
 package tetris;
 
-import java.awt.FlowLayout;
+import java.awt.BorderLayout;
 import javax.swing.JFrame;
-import javax.swing.JLabel;
 
 /**
- * ¿ò¼ÜÀà
+ * ä¸»çª—å£ç±»
  * @author Leslie Leung
  */
 public class TetrisFrame extends JFrame {
-	private TetrisPane tp;	//¶íÂŞË¹·½¿éÖ÷ÓÎÏ·³¡¾°Àà
-	private JLabel mention;		//ÓÎÏ·µÄÌáÊ¾ĞÅÏ¢
+	private static final long serialVersionUID = 1L;
+	
+	private GameManager gameManager;
 	
 	/**
-	 * ¹¹Ôì·½·¨
+	 * æ„é€ å‡½æ•°
 	 */
 	public TetrisFrame() {
-		setSize(550, 600);	//ÉèÖÃ´°Ìå´óĞ¡
+		setTitle("Tetris");
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-		setLocationRelativeTo(null);	//ÉèÖÃ´°ÌåÓÚÆÁÄ»ÖĞÑë
-		setTitle("Tetris");		//ÉèÖÃ±êÌâÎªTetris
-		setResizable(false);		//²»ÔÊĞí´°ÌåËõ·Å
-		setLayout(new FlowLayout());	//ÉèÖÃ²¼¾Ö¹ÜÀíÆ÷
+		setLocationRelativeTo(null);
+		setResizable(false);
+		setLayout(new BorderLayout());
 		
-		tp = new TetrisPane();	//ĞÂ½¨³¡¾°Àà¶ÔÏó
-		mention = new JLabel("°´A¼üÄæÊ±Õë×ª£¬°´DË³Ê±Õë×ª£¬°´·½Ïò¼ü¿ØÖÆÏò×ó¡¢ÏòÓÒºÍÏòÏÂµÄÔË¶¯£¬°´¿Õ¸ñ¼üÓ²ÏÂÂä");
+		gameManager = GameManager.getInstance();
+		gameManager.setMainFrame(this);
 		
-		add(mention);		//°Ñ±êÇ©Ìí¼Óµ½Ö÷¿ò¼ÜÖĞ
-		add(tp);		//°ÑÓÎÏ·Ö÷³¡¾°Ãæ°åÌí¼Óµ½Ö÷¿ò¼ÜÖĞ
-		
-		/* ×¢²á¼üÅÌÊÂ¼ş */
-		addKeyListener(tp.getInnerInstanceOfKeyControl());
-		tp.addKeyListener(tp.getInnerInstanceOfKeyControl());
+		configureWindowSize();
+		gameManager.setScene(GameManager.SCENE_MENU);
 		
 		setVisible(true);
 	}
 	
+	private void configureWindowSize() {
+		GameConfig config = gameManager.getConfig();
+		int cellSize = config.getCellSize();
+		int width = cellSize * TetrisPane.COLUMNS + 200;
+		int height = cellSize * TetrisPane.ROWS + 100;
+		
+		setSize(width, height);
+		setLocationRelativeTo(null);
+	}
+	
+	public void updateWindowSize() {
+		configureWindowSize();
+	}
+	
 	public static void main(String[] args) {
-		new TetrisFrame();
+		javax.swing.SwingUtilities.invokeLater(new Runnable() {
+			@Override
+			public void run() {
+				new TetrisFrame();
+			}
+		});
 	}
 }
