@@ -30,13 +30,15 @@ public class GameOverPanel extends JPanel {
 	private JButton restartButton;
 	private JButton menuButton;
 	
-	private static final Color BACKGROUND_COLOR = new Color(30, 30, 50);
-	private static final Color TITLE_COLOR = new Color(255, 100, 100);
-	private static final Color LABEL_COLOR = Color.WHITE;
-	private static final Color VALUE_COLOR = new Color(100, 200, 255);
-	private static final Color BUTTON_COLOR = new Color(70, 130, 180);
-	private static final Color BUTTON_HOVER_COLOR = new Color(100, 160, 210);
-	private static final Color PANEL_COLOR = new Color(40, 40, 70);
+	private static final Color BACKGROUND_COLOR = new Color(25, 25, 35);
+	private static final Color TITLE_COLOR = new Color(255, 120, 120);
+	private static final Color LABEL_COLOR = new Color(240, 240, 240);
+	private static final Color VALUE_COLOR = new Color(255, 180, 100);
+	private static final Color BUTTON_COLOR = new Color(60, 120, 100);
+	private static final Color BUTTON_HOVER_COLOR = new Color(80, 150, 130);
+	private static final Color PANEL_COLOR = new Color(35, 35, 45);
+	
+	private static final String FONT_NAME = "Microsoft YaHei";
 	
 	public GameOverPanel() {
 		gameManager = GameManager.getInstance();
@@ -52,24 +54,24 @@ public class GameOverPanel extends JPanel {
 	
 	private void initComponents() {
 		titleLabel = new JLabel(getGameOverText());
-		titleLabel.setFont(new Font("Arial", Font.BOLD, 48));
+		titleLabel.setFont(new Font(FONT_NAME, Font.BOLD, 48));
 		titleLabel.setForeground(TITLE_COLOR);
 		titleLabel.setHorizontalAlignment(SwingConstants.CENTER);
 		
 		scoreLabel = new JLabel(getScoreText() + ": 0");
-		scoreLabel.setFont(new Font("Arial", Font.PLAIN, 20));
+		scoreLabel.setFont(new Font(FONT_NAME, Font.PLAIN, 20));
 		scoreLabel.setForeground(LABEL_COLOR);
 		
 		levelLabel = new JLabel(getLevelText() + ": 1");
-		levelLabel.setFont(new Font("Arial", Font.PLAIN, 20));
+		levelLabel.setFont(new Font(FONT_NAME, Font.PLAIN, 20));
 		levelLabel.setForeground(LABEL_COLOR);
 		
 		linesLabel = new JLabel(getLinesText() + ": 0");
-		linesLabel.setFont(new Font("Arial", Font.PLAIN, 20));
+		linesLabel.setFont(new Font(FONT_NAME, Font.PLAIN, 20));
 		linesLabel.setForeground(LABEL_COLOR);
 		
 		timeLabel = new JLabel(getTimeText() + ": 00:00");
-		timeLabel.setFont(new Font("Arial", Font.PLAIN, 20));
+		timeLabel.setFont(new Font(FONT_NAME, Font.PLAIN, 20));
 		timeLabel.setForeground(LABEL_COLOR);
 		
 		restartButton = createStyledButton(getRestartText());
@@ -135,7 +137,7 @@ public class GameOverPanel extends JPanel {
 	
 	private JButton createStyledButton(String text) {
 		JButton button = new JButton(text);
-		button.setFont(new Font("Arial", Font.BOLD, 18));
+		button.setFont(new Font(FONT_NAME, Font.BOLD, 18));
 		button.setForeground(Color.WHITE);
 		button.setBackground(BUTTON_COLOR);
 		button.setFocusPainted(false);

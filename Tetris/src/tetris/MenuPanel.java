@@ -25,11 +25,13 @@ public class MenuPanel extends JPanel {
 	private JButton settingsButton;
 	private JButton exitButton;
 	
-	private static final Color BACKGROUND_COLOR = new Color(30, 30, 50);
-	private static final Color TITLE_COLOR = new Color(100, 200, 255);
-	private static final Color BUTTON_COLOR = new Color(70, 130, 180);
-	private static final Color BUTTON_HOVER_COLOR = new Color(100, 160, 210);
-	private static final Color BUTTON_TEXT_COLOR = Color.WHITE;
+	private static final Color BACKGROUND_COLOR = new Color(25, 25, 35);
+	private static final Color TITLE_COLOR = new Color(255, 180, 100);
+	private static final Color BUTTON_COLOR = new Color(60, 120, 100);
+	private static final Color BUTTON_HOVER_COLOR = new Color(80, 150, 130);
+	private static final Color BUTTON_TEXT_COLOR = new Color(240, 240, 240);
+	
+	private static final String FONT_NAME = "Microsoft YaHei";
 	
 	public MenuPanel() {
 		gameManager = GameManager.getInstance();
@@ -44,7 +46,7 @@ public class MenuPanel extends JPanel {
 	
 	private void initComponents() {
 		titleLabel = new JLabel("TETRIS");
-		titleLabel.setFont(new Font("Arial", Font.BOLD, 72));
+		titleLabel.setFont(new Font(FONT_NAME, Font.BOLD, 72));
 		titleLabel.setForeground(TITLE_COLOR);
 		titleLabel.setHorizontalAlignment(JLabel.CENTER);
 		
@@ -102,14 +104,14 @@ public class MenuPanel extends JPanel {
 		infoPanel.setBackground(BACKGROUND_COLOR);
 		JLabel infoLabel = new JLabel(getControlsText());
 		infoLabel.setForeground(Color.LIGHT_GRAY);
-		infoLabel.setFont(new Font("Arial", Font.PLAIN, 12));
+		infoLabel.setFont(new Font(FONT_NAME, Font.PLAIN, 12));
 		infoPanel.add(infoLabel);
 		add(infoPanel, BorderLayout.SOUTH);
 	}
 	
 	private JButton createStyledButton(String text) {
 		JButton button = new JButton(text);
-		button.setFont(new Font("Arial", Font.BOLD, 18));
+		button.setFont(new Font(FONT_NAME, Font.BOLD, 18));
 		button.setForeground(BUTTON_TEXT_COLOR);
 		button.setBackground(BUTTON_COLOR);
 		button.setFocusPainted(false);
@@ -156,11 +158,11 @@ public class MenuPanel extends JPanel {
 	protected void paintComponent(Graphics g) {
 		super.paintComponent(g);
 		
-		g.setColor(new Color(50, 50, 80, 30));
-		for (int i = 0; i < 20; i++) {
+		g.setColor(new Color(80, 60, 40, 20));
+		for (int i = 0; i < 25; i++) {
 			int x = (int) (Math.random() * getWidth());
 			int y = (int) (Math.random() * getHeight());
-			int size = 20 + (int) (Math.random() * 40);
+			int size = 15 + (int) (Math.random() * 35);
 			g.fillRect(x, y, size, size);
 		}
 	}

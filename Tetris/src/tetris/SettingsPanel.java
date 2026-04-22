@@ -35,12 +35,14 @@ public class SettingsPanel extends JPanel {
 	private JButton backButton;
 	private JButton applyButton;
 	
-	private static final Color BACKGROUND_COLOR = new Color(30, 30, 50);
-	private static final Color TITLE_COLOR = new Color(100, 200, 255);
-	private static final Color LABEL_COLOR = Color.WHITE;
-	private static final Color BUTTON_COLOR = new Color(70, 130, 180);
-	private static final Color BUTTON_HOVER_COLOR = new Color(100, 160, 210);
-	private static final Color PANEL_COLOR = new Color(40, 40, 70);
+	private static final Color BACKGROUND_COLOR = new Color(25, 25, 35);
+	private static final Color TITLE_COLOR = new Color(255, 180, 100);
+	private static final Color LABEL_COLOR = new Color(240, 240, 240);
+	private static final Color BUTTON_COLOR = new Color(60, 120, 100);
+	private static final Color BUTTON_HOVER_COLOR = new Color(80, 150, 130);
+	private static final Color PANEL_COLOR = new Color(35, 35, 45);
+	
+	private static final String FONT_NAME = "Microsoft YaHei";
 	
 	private int tempDifficulty;
 	private int tempResolution;
@@ -63,18 +65,18 @@ public class SettingsPanel extends JPanel {
 	
 	private void initComponents() {
 		titleLabel = new JLabel(getSettingsTitleText());
-		titleLabel.setFont(new Font("Arial", Font.BOLD, 36));
+		titleLabel.setFont(new Font(FONT_NAME, Font.BOLD, 36));
 		titleLabel.setForeground(TITLE_COLOR);
 		titleLabel.setHorizontalAlignment(JLabel.CENTER);
 		
 		difficultyLabel = new JLabel(getDifficultyText() + ":");
-		difficultyLabel.setFont(new Font("Arial", Font.PLAIN, 16));
+		difficultyLabel.setFont(new Font(FONT_NAME, Font.PLAIN, 16));
 		difficultyLabel.setForeground(LABEL_COLOR);
 		
 		String[] difficultyOptions = getDifficultyOptions();
 		difficultyCombo = new JComboBox<>(difficultyOptions);
 		difficultyCombo.setSelectedIndex(tempDifficulty);
-		difficultyCombo.setFont(new Font("Arial", Font.PLAIN, 14));
+		difficultyCombo.setFont(new Font(FONT_NAME, Font.PLAIN, 14));
 		difficultyCombo.setPreferredSize(new Dimension(150, 30));
 		difficultyCombo.addActionListener(new ActionListener() {
 			@Override
@@ -84,13 +86,13 @@ public class SettingsPanel extends JPanel {
 		});
 		
 		resolutionLabel = new JLabel(getResolutionText() + ":");
-		resolutionLabel.setFont(new Font("Arial", Font.PLAIN, 16));
+		resolutionLabel.setFont(new Font(FONT_NAME, Font.PLAIN, 16));
 		resolutionLabel.setForeground(LABEL_COLOR);
 		
 		String[] resolutionOptions = getResolutionOptions();
 		resolutionCombo = new JComboBox<>(resolutionOptions);
 		resolutionCombo.setSelectedIndex(tempResolution);
-		resolutionCombo.setFont(new Font("Arial", Font.PLAIN, 14));
+		resolutionCombo.setFont(new Font(FONT_NAME, Font.PLAIN, 14));
 		resolutionCombo.setPreferredSize(new Dimension(150, 30));
 		resolutionCombo.addActionListener(new ActionListener() {
 			@Override
@@ -100,13 +102,13 @@ public class SettingsPanel extends JPanel {
 		});
 		
 		languageLabel = new JLabel(getLanguageText() + ":");
-		languageLabel.setFont(new Font("Arial", Font.PLAIN, 16));
+		languageLabel.setFont(new Font(FONT_NAME, Font.PLAIN, 16));
 		languageLabel.setForeground(LABEL_COLOR);
 		
 		String[] languageOptions = getLanguageOptions();
 		languageCombo = new JComboBox<>(languageOptions);
 		languageCombo.setSelectedIndex(tempLanguage);
-		languageCombo.setFont(new Font("Arial", Font.PLAIN, 14));
+		languageCombo.setFont(new Font(FONT_NAME, Font.PLAIN, 14));
 		languageCombo.setPreferredSize(new Dimension(150, 30));
 		languageCombo.addActionListener(new ActionListener() {
 			@Override
@@ -187,7 +189,7 @@ public class SettingsPanel extends JPanel {
 	
 	private JButton createStyledButton(String text) {
 		JButton button = new JButton(text);
-		button.setFont(new Font("Arial", Font.BOLD, 16));
+		button.setFont(new Font(FONT_NAME, Font.BOLD, 16));
 		button.setForeground(Color.WHITE);
 		button.setBackground(BUTTON_COLOR);
 		button.setFocusPainted(false);
